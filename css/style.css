@@ -1,0 +1,37 @@
+:root{--bg:#f4f6f8;--panel:#fff;--txt:#1b2631;--mut:#64707d;--line:#dde3e9;
+  --irigasi:#0f766e;--nonirigasi:#c2650a;--warn:#fff6e0;--warnline:#f0c766}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--bg)}
+#app{display:flex;height:100%}
+#panel{width:330px;flex:none;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:18px}
+#map{flex:1}
+h1{font-size:18px;margin:0}
+.sub{margin:2px 0 16px;color:var(--mut)}
+h2{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:600}
+section{margin-bottom:20px}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-size:20px}
+.stat span{color:var(--mut);font-size:12px}
+label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.sw.irigasi{background:var(--irigasi)}
+.sw.nonirigasi{background:var(--nonirigasi)}
+.row{margin-top:8px;color:var(--mut)}
+input[type=number]{width:80px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:inherit}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+li em{font-style:normal;font-size:12px;padding:1px 8px;border-radius:99px;background:#e3f4ee;color:#0d6b4f}
+li.belum em{background:#eceff2;color:var(--mut)}
+.note{background:var(--warn);border:1px solid var(--warnline);border-radius:8px;padding:10px;font-size:13px}
+.err{padding:12px;background:#fdecec;border:1px solid #f1b0b0;border-radius:8px;margin-bottom:16px}
+@media (max-width:720px){
+  #app{flex-direction:column-reverse}
+  #panel{width:auto;height:45%;border-right:0;border-top:1px solid var(--line)}
+  #map{flex:none;height:55%}
+}
+
+.btn-wa{display:inline-block;margin-top:8px;padding:7px 12px;background:#25d366;color:#fff !important;
+  font-weight:600;border-radius:8px;text-decoration:none}
+.btn-wa:hover{background:#1ebe5a}
