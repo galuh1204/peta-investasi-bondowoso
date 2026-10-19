@@ -25,13 +25,4 @@ const DAFTAR_DATA = [
 // SENGAJA KOSONG: kriteria final harus dikonfirmasi ke pembimbing / DPMPTSP.
 const ATURAN_KESESUAIAN = null;
 
-// ===== Kontak WhatsApp per wilayah =====
-// Isi nomor asli dari DPMPTSP / pihak yang ditunjuk. Format bebas: 0812..., +62812..., atau 62812...
-// "default" dipakai kalau wilayah suatu bidang tidak punya kontak sendiri.
-// Kunci lain = nama kecamatan/desa persis seperti di kolom "kecamatan" pada data GeoJSON
-// (kolom itu belum ada di data LBS sekarang, jadi untuk sementara semua bidang memakai "default").
-const KONTAK = {
-  default: { nama: "DPMPTSP Kabupaten Bondowoso", nomor: "" },
-  // "Tapen":   { nama: "Petugas Kecamatan Tapen",   nomor: "" },
-  // "Wonosari": { nama: "Petugas Kecamatan Wonosari", nomor: "" },
-};
+// Kontak WhatsApp per wilayah sekarang diambil dari database (tabel kontak_wilayah) lewat route /kontak.

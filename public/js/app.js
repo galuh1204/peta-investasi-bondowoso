@@ -24,8 +24,17 @@ function normalisasiNomor(n) {
   return d.length >= 10 && d.startsWith("62") ? d : "";
 }
 
+let KONTAK = {};
+
+async function muatKontak() {
+  try {
+    const res = await fetch(APP.kontakUrl);
+    if (res.ok) KONTAK = await res.json();
+  } catch (e) { /* peta tetap jalan tanpa kontak */ }
+}
+
 function kontakUntuk(p) {
-  return KONTAK[p.kecamatan] || KONTAK[p.desa] || KONTAK.default;
+  return KONTAK[p.kecamatan] || KONTAK[p.desa] || KONTAK.default || { nama: "Kontak", nomor: "" };
 }
 
 function tombolWA(p, latlng) {
@@ -70,7 +79,8 @@ function terapkanFilter() {
 async function muatLBS() {
   const sumber = DAFTAR_DATA.find(d => d.id === "lbs");
   try {
-    const res = await fetch(sumber.file);
+    await muatKontak();
+    const res = await fetch(APP.base + sumber.file);
     if (!res.ok) throw new Error(res.status);
     const geojson = await res.json();
     lbs = L.geoJSON(geojson, {

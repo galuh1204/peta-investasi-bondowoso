@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peta Investasi Daerah – Bondowoso</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 <body>
   <div id="app">
@@ -46,7 +46,10 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    window.APP = { base: @json(url('/') . '/'), kontakUrl: @json(route('kontak')) };
+  </script>
+  <script src="{{ asset('js/config.js') }}"></script>
+  <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>
