@@ -35,3 +35,11 @@ li.belum em{background:#eceff2;color:var(--mut)}
 .btn-wa{display:inline-block;margin-top:8px;padding:7px 12px;background:#25d366;color:#fff !important;
   font-weight:600;border-radius:8px;text-decoration:none}
 .btn-wa:hover{background:#1ebe5a}
+
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+summary small{color:var(--mut);font-weight:400;margin-left:6px}
+label.off{color:var(--mut);cursor:not-allowed}
+label em{font-style:normal;font-size:11px;color:var(--mut)}
+.tbl{border-collapse:collapse;margin-top:4px;font-size:12px}
+.tbl td{padding:2px 8px 2px 0;vertical-align:top}

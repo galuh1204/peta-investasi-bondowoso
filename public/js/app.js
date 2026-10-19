@@ -2,17 +2,78 @@ const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("id-ID", { maximumFractionDigits: 1 });
 const WARNA = { "Irigasi": "#0f766e", "Non Irigasi": "#c2650a" };
 
-// Daftar kelengkapan data di panel
-$("dataStatus").innerHTML = DAFTAR_DATA.map(d =>
-  `<li class="${d.status}"><span>${d.nama}</span><em>${d.status === "tersedia" ? "tersedia" : "belum ada"}</em></li>`
-).join("");
-
 const map = L.map("map", { preferCanvas: true }).setView(PETA.pusat, PETA.zoom);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19, attribution: "© OpenStreetMap"
 }).addTo(map);
 
 let lbs;
+
+// ===== Layer tematik =====
+map.createPane("tematik");
+map.getPane("tematik").style.zIndex = 390;           // di bawah layer sawah (LBS)
+const rendererTematik = L.canvas({ pane: "tematik" });
+const tematikAktif = {};
+let tersediaTematik = new Set();
+
+const ABAIKAN = /^(fid|shape.*|objectid|id_obj.*|pjg_batas|p_jaringan|id_siskoor|kode_.*|info_metada|ket_tmbhan|kd_keteran|nm_obj_tmbh)$/i;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function popupTematik(l, p) {
+  const baris = Object.entries(p)
+    .filter(([k, v]) => v !== null && v !== "" && !ABAIKAN.test(k))
+    .map(([k, v]) => `<tr><td><b>${esc(k.replace(/_/g, " "))}</b></td><td>${esc(v)}</td></tr>`).join("");
+  return `<b>${esc(l.nama)}</b><table class="tbl">${baris || "<tr><td>Tidak ada atribut</td></tr>"}</table>`;
+}
+
+async function buatLayerTematik(l) {
+  const res = await fetch(`${APP.base}data/tematik/${l.id}.geojson`);
+  if (!res.ok) throw new Error(res.status);
+  const gj = await res.json();
+  return L.geoJSON(gj, {
+    pane: "tematik", renderer: rendererTematik,
+    style: () => ({ color: l.warna, weight: l.tipe === "garis" ? 2 : 1, fillColor: l.warna, fillOpacity: 0.3 }),
+    pointToLayer: (f, ll) => L.circleMarker(ll, { pane: "tematik", renderer: rendererTematik,
+      radius: 4, color: l.warna, weight: 1, fillColor: l.warna, fillOpacity: 0.85 }),
+    onEachFeature: (f, lyr) => lyr.on("click", e => {
+      L.popup().setLatLng(e.latlng).setContent(popupTematik(l, f.properties)).openOn(map);
+      L.DomEvent.stopPropagation(e);
+    })
+  });
+}
+
+async function bangunPanelTematik() {
+  try {
+    const r = await fetch(APP.layersUrl);
+    if (r.ok) tersediaTematik = new Set(await r.json());
+  } catch (e) { /* semua layer dianggap belum ada */ }
+
+  const kelompok = [...new Set(LAYER_TEMATIK.map(l => l.kelompok))];
+  $("layerTematik").innerHTML = kelompok.map(k => {
+    const items = LAYER_TEMATIK.filter(l => l.kelompok === k);
+    const ada = items.filter(l => tersediaTematik.has(l.id)).length;
+    return `<details><summary>${k} <small>${ada}/${items.length} tersedia</small></summary>` +
+      items.map(l => {
+        const ok = tersediaTematik.has(l.id);
+        return `<label class="${ok ? "" : "off"}"><input type="checkbox" data-id="${l.id}" ${ok ? "" : "disabled"}>
+          <i class="sw" style="background:${l.warna}"></i>${l.nama}${ok ? "" : " <em>belum ada data</em>"}</label>`;
+      }).join("") + `</details>`;
+  }).join("");
+
+  document.querySelectorAll("#layerTematik input").forEach(cb => cb.addEventListener("change", async () => {
+    const l = LAYER_TEMATIK.find(x => x.id === cb.dataset.id);
+    if (!cb.checked) { if (tematikAktif[l.id]) map.removeLayer(tematikAktif[l.id]); return; }
+    try {
+      cb.disabled = true;
+      if (!tematikAktif[l.id]) tematikAktif[l.id] = await buatLayerTematik(l);
+      tematikAktif[l.id].addTo(map);
+    } catch (e) {
+      cb.checked = false;
+      alert("Layer " + l.nama + " gagal dimuat.");
+    } finally { cb.disabled = false; }
+  }));
+}
+bangunPanelTematik();
 
 
 // ===== WhatsApp =====

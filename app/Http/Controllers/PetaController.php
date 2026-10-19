@@ -21,4 +21,15 @@ class PetaController extends Controller
 
         return response()->json($kontak);
     }
+
+    // Daftar id layer tematik yang filenya sudah ada di public/data/tematik
+    public function layers(): JsonResponse
+    {
+        $files = glob(public_path('data/tematik/*.geojson')) ?: [];
+
+        return response()->json(array_values(array_map(
+            fn ($f) => pathinfo($f, PATHINFO_FILENAME),
+            $files
+        )));
+    }
 }

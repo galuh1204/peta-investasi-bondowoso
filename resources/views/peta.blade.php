@@ -32,8 +32,8 @@
       </section>
 
       <section>
-        <h2>Kelengkapan data</h2>
-        <ul id="dataStatus"></ul>
+        <h2>Layer tematik</h2>
+        <div id="layerTematik">Memuat daftar layer...</div>
       </section>
 
       <section class="note">
@@ -47,7 +47,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script>
-    window.APP = { base: @json(url('/') . '/'), kontakUrl: @json(route('kontak')) };
+    window.APP = { base: @json(url('/') . '/'), kontakUrl: @json(route('kontak')), layersUrl: @json(route('layers')) };
   </script>
   <script src="{{ asset('js/config.js') }}"></script>
   <script src="{{ asset('js/app.js') }}"></script>
