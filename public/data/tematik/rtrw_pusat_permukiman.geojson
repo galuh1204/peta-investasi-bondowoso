@@ -1,0 +1,29 @@
+{
+"type": "FeatureCollection",
+"name": "rtrw_pusat_permukiman",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::9518" } },
+"xy_coordinate_resolution": 1e-05,
+"z_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Maesan" }, "geometry": { "type": "Point", "coordinates": [ 113.77747, -8.02428 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Tamanan" }, "geometry": { "type": "Point", "coordinates": [ 113.82579, -8.01843 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Sempol" }, "geometry": { "type": "Point", "coordinates": [ 114.14734, -8.00768 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Tlogosari" }, "geometry": { "type": "Point", "coordinates": [ 113.91928, -7.98615 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Jambesari Darus Sholah" }, "geometry": { "type": "Point", "coordinates": [ 113.84128, -7.98079 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Sumber Wringin" }, "geometry": { "type": "Point", "coordinates": [ 113.99389, -7.97988 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Grujugan" }, "geometry": { "type": "Point", "coordinates": [ 113.79747, -7.97601 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Pujer" }, "geometry": { "type": "Point", "coordinates": [ 113.88208, -7.97517 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Sukosari" }, "geometry": { "type": "Point", "coordinates": [ 113.96558, -7.94497 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Kegiatan Lokal (PKL)", "Lokasi": "PKL Perkotaan Bondowoso" }, "geometry": { "type": "Point", "coordinates": [ 113.81967, -7.91791 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Binakal" }, "geometry": { "type": "Point", "coordinates": [ 113.76838, -7.89851 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Wonosari" }, "geometry": { "type": "Point", "coordinates": [ 113.89218, -7.88757 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Taman Krocok" }, "geometry": { "type": "Point", "coordinates": [ 113.8848, -7.87274 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Pakem" }, "geometry": { "type": "Point", "coordinates": [ 113.75043, -7.85921 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Tapen" }, "geometry": { "type": "Point", "coordinates": [ 113.93466, -7.85328 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Klabang" }, "geometry": { "type": "Point", "coordinates": [ 113.95488, -7.83103 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Lingkungan", "Lokasi": "Pusat Pelayanan Lingkungan Botolinggo" }, "geometry": { "type": "Point", "coordinates": [ 113.98707, -7.82607 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Wringin" }, "geometry": { "type": "Point", "coordinates": [ 113.75776, -7.82008 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Prajekan" }, "geometry": { "type": "Point", "coordinates": [ 113.98429, -7.78746 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pusat Pelayanan Kawasan", "Lokasi": "Pusat Pelayanan Kawasan Perkotaan Cermee" }, "geometry": { "type": "Point", "coordinates": [ 114.04774, -7.7775 ] } }
+]
+}

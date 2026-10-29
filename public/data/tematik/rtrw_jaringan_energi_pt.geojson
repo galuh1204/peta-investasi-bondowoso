@@ -1,0 +1,14 @@
+{
+"type": "FeatureCollection",
+"name": "rtrw_jaringan_energi_pt",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::9518" } },
+"xy_coordinate_resolution": 1e-05,
+"z_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "NAMOBJ": "Pembangkit Listrik Tenaga Panas Bumi (PLTP)", "STSJRN": 2 }, "geometry": { "type": "Point", "coordinates": [ 114.16528, -8.05736 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Gardu Listrik", "STSJRN": 2 }, "geometry": { "type": "Point", "coordinates": [ 113.833, -7.93768 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pembangkit Listrik Tenaga Mikro Hidro (PLTMH)", "STSJRN": 2 }, "geometry": { "type": "Point", "coordinates": [ 113.93769, -7.82555 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pembangkit Listrik Tenaga Mikro Hidro (PLTMH)", "STSJRN": 2 }, "geometry": { "type": "Point", "coordinates": [ 114.17263, -7.98919 ] } },
+{ "type": "Feature", "properties": { "NAMOBJ": "Pembangkit Listrik Lainnya", "STSJRN": 2 }, "geometry": { "type": "Point", "coordinates": [ 113.9724, -7.81032 ] } }
+]
+}

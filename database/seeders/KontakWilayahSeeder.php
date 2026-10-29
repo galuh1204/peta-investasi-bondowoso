@@ -15,7 +15,39 @@ class KontakWilayahSeeder extends Seeder
             ['nama' => 'DPMPTSP Kabupaten Bondowoso', 'nomor' => '']
         );
 
-        // Contoh kontak per kecamatan (aktif setelah data GeoJSON punya kolom "kecamatan"):
-        // KontakWilayah::updateOrCreate(['wilayah' => 'Tapen'], ['nama' => 'Petugas Kecamatan Tapen', 'nomor' => '08xxxxxxxxxx']);
+        // Satu baris per kecamatan (nama harus persis sama dengan kolom "kecamatan" di data LBS).
+        // Nomor yang masih kosong otomatis memakai kontak "default" di atas.
+        $kecamatan = [
+            'Binakal',
+            'Bondowoso',
+            'Botolinggo',
+            'Cermee',
+            'Curahdami',
+            'Grujugan',
+            'Jambesari Darus Sholah',
+            'Klabang',
+            'Maesan',
+            'Pakem',
+            'Prajekan',
+            'Pujer',
+            'Sempol',
+            'Sukosari',
+            'Sumberwringin',
+            'Taman Krocok',
+            'Tamanan',
+            'Tapen',
+            'Tegalampel',
+            'Tenggarang',
+            'Tlogosari',
+            'Wonosari',
+            'Wringin',
+        ];
+
+        foreach ($kecamatan as $nama) {
+            KontakWilayah::firstOrCreate(
+                ['wilayah' => $nama],
+                ['nama' => 'Petugas Kecamatan ' . $nama, 'nomor' => '']
+            );
+        }
     }
 }

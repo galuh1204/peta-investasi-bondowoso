@@ -1,0 +1,32 @@
+{
+"type": "FeatureCollection",
+"name": "ibukota",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Tlogosari" }, "geometry": { "type": "Point", "coordinates": [ 113.91942, -7.98572 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Grujugan" }, "geometry": { "type": "Point", "coordinates": [ 113.79747, -7.97569 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Pujer" }, "geometry": { "type": "Point", "coordinates": [ 113.88192, -7.9748 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Jambesari DS" }, "geometry": { "type": "Point", "coordinates": [ 113.84166, -7.98187 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Bondowoso" }, "geometry": { "type": "Point", "coordinates": [ 113.81984, -7.91801 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Curahdami" }, "geometry": { "type": "Point", "coordinates": [ 113.79174, -7.91346 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Tegalampel" }, "geometry": { "type": "Point", "coordinates": [ 113.82749, -7.89742 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Wonosari" }, "geometry": { "type": "Point", "coordinates": [ 113.89421, -7.8854 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Wringin" }, "geometry": { "type": "Point", "coordinates": [ 113.75793, -7.81992 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Pakem" }, "geometry": { "type": "Point", "coordinates": [ 113.75167, -7.85605 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Tapen" }, "geometry": { "type": "Point", "coordinates": [ 113.93475, -7.85282 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Klabang" }, "geometry": { "type": "Point", "coordinates": [ 113.95526, -7.83037 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Prajekan" }, "geometry": { "type": "Point", "coordinates": [ 113.98453, -7.78726 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Botolinggo" }, "geometry": { "type": "Point", "coordinates": [ 113.98761, -7.82611 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Taamankrocok" }, "geometry": { "type": "Point", "coordinates": [ 113.88246, -7.87653 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Tenggarang" }, "geometry": { "type": "Point", "coordinates": [ 113.85228, -7.9092 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Binakal" }, "geometry": { "type": "Point", "coordinates": [ 113.76808, -7.89842 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Cermee" }, "geometry": { "type": "Point", "coordinates": [ 114.04814, -7.77749 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Tamanan" }, "geometry": { "type": "Point", "coordinates": [ 113.82602, -8.0179 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Sukosari" }, "geometry": { "type": "Point", "coordinates": [ 113.96555, -7.94483 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Sempol" }, "geometry": { "type": "Point", "coordinates": [ 114.14526, -8.00799 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan  Maesan" }, "geometry": { "type": "Point", "coordinates": [ 113.77762, -8.02338 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kecamatan", "Nama_Tmpt": "Kantor Kecamatan Sumber Wringin" }, "geometry": { "type": "Point", "coordinates": [ 113.99442, -7.98005 ] } },
+{ "type": "Feature", "properties": { "Ket": "Ibukota Kabupaten", "Nama_Tmpt": "Kantor Pemerintah Kabupaten Bondowoso" }, "geometry": { "type": "Point", "coordinates": [ 113.82176, -7.9146 ] } }
+]
+}

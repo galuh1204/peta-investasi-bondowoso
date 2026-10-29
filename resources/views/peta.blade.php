@@ -43,12 +43,14 @@
       </section>
     </aside>
     <main id="map"></main>
+    <aside id="info"></aside>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script>
     window.APP = { base: @json(url('/') . '/'), kontakUrl: @json(route('kontak')), layersUrl: @json(route('layers')) };
   </script>
+  <script src="{{ asset('js/dasar.js') }}"></script>
   <script src="{{ asset('js/config.js') }}"></script>
   <script src="{{ asset('js/app.js') }}"></script>
 </body>

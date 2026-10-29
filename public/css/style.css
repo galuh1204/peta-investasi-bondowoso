@@ -43,3 +43,37 @@ label.off{color:var(--mut);cursor:not-allowed}
 label em{font-style:normal;font-size:11px;color:var(--mut)}
 .tbl{border-collapse:collapse;margin-top:4px;font-size:12px}
 .tbl td{padding:2px 8px 2px 0;vertical-align:top}
+
+#info{width:330px;flex:none;overflow-y:auto;background:var(--panel);border-left:1px solid var(--line);padding:18px}
+#info h2{font-size:17px;margin:0 0 8px;color:var(--txt);text-transform:none;letter-spacing:0}
+.hint{color:var(--mut);margin:0}
+.tbl.big{width:100%;font-size:13.5px;margin:0 0 12px}
+.tbl.big td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl.big td:first-child{color:var(--mut);width:40%}
+.aksi{margin:10px 0 14px}
+.btn{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--irigasi)}
+@media (max-width:720px){
+  #app{flex-direction:column}
+  #map{order:1;flex:none;height:45%}
+  #info{order:2;width:auto;height:25%;border-left:0;border-top:1px solid var(--line)}
+  #panel{order:3;height:30%}
+}
+
+.legenda{padding:2px 0 8px 24px}
+.legenda div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:1px 0}
+.legenda .sw{width:11px;height:11px;border-radius:3px;flex:none}
+.badge{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+.pilih-kelas{width:100%;margin:4px 0 6px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--txt);font:inherit;font-size:12px}
+.catatan{font-size:11.5px;color:var(--mut);margin:4px 0 0;line-height:1.35}
+
+.prio{font-size:10px;line-height:1;padding:2px 6px;border-radius:99px;margin-left:4px;background:#eef1f4;color:#556070;vertical-align:middle}
+.prio-wajib{background:#dbeafe;color:#1e40af}
+.prio-penting{background:#ede9fe;color:#5b21b6}
+
+.sec{border-top:1px solid var(--line);padding:6px 0}
+.sec summary{cursor:pointer;font-weight:600}
+.sec .hint{font-weight:400}
+#map.leaflet-grab{cursor:pointer}
+#map.leaflet-dragging.leaflet-grab{cursor:grabbing}
