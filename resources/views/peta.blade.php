@@ -22,6 +22,16 @@
       </section>
 
       <section>
+        <h2>Filter kecamatan</h2>
+        <select id="fKecamatan" class="pilih-kelas"><option value="">Semua kecamatan</option></select>
+      </section>
+
+      <section>
+        <h2>Komoditas unggulan</h2>
+        <div id="komoditas">Memuat...</div>
+      </section>
+
+      <section>
         <h2>Lahan Baku Sawah (LBS)</h2>
         <label><input type="checkbox" id="fIrigasi" checked><i class="sw irigasi"></i>Sawah irigasi</label>
         <label><input type="checkbox" id="fNonIrigasi" checked><i class="sw nonirigasi"></i>Sawah non irigasi</label>
@@ -51,6 +61,8 @@
     window.APP = { base: @json(url('/') . '/'), kontakUrl: @json(route('kontak')), layersUrl: @json(route('layers')) };
   </script>
   <script src="{{ asset('js/dasar.js') }}"></script>
+  <script src="{{ asset('js/rute.js') }}"></script>
+  <script src="{{ asset('js/komoditas.js') }}"></script>
   <script src="{{ asset('js/config.js') }}"></script>
   <script src="{{ asset('js/app.js') }}"></script>
 </body>

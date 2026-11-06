@@ -1,7 +1,7 @@
 // Peta dasar lokal khusus Bondowoso: batas kecamatan/desa, jalan, dan nama kecamatan/desa.
 // Tidak memakai OpenStreetMap, jadi kabupaten lain tidak ikut tampil.
 const TAMPILKAN_PETA_DASAR = true;
-const DASAR = { kecamatan: null, desa: null };   // diisi setelah data dimuat (dipakai untuk klik wilayah)
+const DASAR = { kecamatan: null, desa: null, jalan: null, pilihan: null };   // diisi setelah data dimuat; pilihan = kecamatan yang sedang difilter
 
 (function () {
   const css = document.createElement("style");
@@ -29,25 +29,38 @@ const LEBAR_JALAN = { "Jalan Kolektor Primer": 2.6, "Jalan Kolektor Sekunder": 2
 function pasangPetaDasar(map) {
   map.createPane("dasar").style.zIndex = 300;     // di bawah semua data
   map.createPane("batas").style.zIndex = 440;     // garis tepi kabupaten, di atas data
+  map.createPane("topeng").style.zIndex = 430;    // penutup area di luar cakupan / kecamatan terpilih
   const opsi = { pane: "dasar", renderer: L.canvas({ pane: "dasar" }), interactive: false };
   const grup = L.layerGroup(), label = L.layerGroup();
   const teks = { kec: [], desa: [] };
+
+  // Poligon abu-abu seukuran dunia dengan lubang di kecamatan yang dipilih (menutup yang lain)
+  function buatTopeng(fiturKec) {
+    const lubang = [];
+    fiturKec.forEach(f => {
+      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      polys.forEach(p => lubang.push(p[0].map(([x, y]) => [y, x])));
+    });
+    return L.polygon([[[-85, -180], [-85, 180], [85, 180], [85, -180]], ...lubang],
+      { pane: "topeng", stroke: false, fillColor: "#e5e7eb", fillOpacity: 1, interactive: false });
+  }
 
   function segarkanLabel() {
     label.clearLayers();
     if (!map.hasLayer(grup)) return;
     const z = map.getZoom(), b = map.getBounds();
-    const tambah = (arr, kelas, maks) => {
+    const tambah = (arr, kelas, maks, lolos) => {
       let n = 0;
       for (const it of arr) {
-        if (!b.contains(it.ll)) continue;
+        if (!b.contains(it.ll) || (lolos && !lolos(it))) continue;
         L.marker(it.ll, { interactive: false, keyboard: false,
           icon: L.divIcon({ className: "lbl " + kelas, html: "<span>" + escLabel(it.t) + "</span>", iconSize: [0, 0] }) }).addTo(label);
         if (++n >= maks) break;
       }
     };
-    if (z < 12) tambah(teks.kec, "lbl-kec", 30);
-    else tambah(teks.desa, "lbl-desa", 230);
+    const p = DASAR.pilihan;   // kalau ada kecamatan terpilih, label lain disembunyikan
+    if (z < 12) tambah(teks.kec, "lbl-kec", 30, p ? it => it.t === p : null);
+    else tambah(teks.desa, "lbl-desa", 230, p ? it => it.k === p : null);
   }
   map.on("zoomend moveend", segarkanLabel);
 
@@ -82,24 +95,21 @@ function pasangPetaDasar(map) {
       L.geoJSON(wilayah, { ...opsi, style: { stroke: false, fillColor: "#fafafa", fillOpacity: 1 } }).addTo(grup);
       bounds = L.geoJSON(wilayah, { pane: "batas", interactive: false, style: { color: "#334155", weight: 2.5, fill: false } }).addTo(map).getBounds();
     }
-    if (cakupan && kec) {   // tutup semua yang di luar kecamatan terpilih
-      map.createPane("topeng").style.zIndex = 430;
-      const lubang = [];
-      kec.features.forEach(f => {
-        const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-        polys.forEach(p => lubang.push(p[0].map(([x, y]) => [y, x])));
-      });
-      L.polygon([[[-85, -180], [-85, 180], [85, 180], [85, -180]], ...lubang],
-        { pane: "topeng", stroke: false, fillColor: "#e5e7eb", fillOpacity: 1, interactive: false }).addTo(map);
-    }
+    if (cakupan && kec) buatTopeng(kec.features).addTo(map);   // tutup semua yang di luar kecamatan proyek
     if (desa)  L.geoJSON(desa, { ...opsi, style: { color: "#cbd5e1", weight: 0.6, fill: false } }).addTo(grup);
     if (kec)   L.geoJSON(kec, { ...opsi, style: { color: "#94a3b8", weight: 1.3, fill: false } }).addTo(grup);
     if (jalan) L.geoJSON(jalan, { ...opsi, style: f => ({ color: "#9ca3af", weight: LEBAR_JALAN[f.properties.Jenis] || 0.8 }) }).addTo(grup);
 
     const pusat = f => L.geoJSON(f).getBounds().getCenter();
     if (kec)  teks.kec = kec.features.map(f => ({ ll: pusat(f), t: f.properties.nama }));
-    if (desa) teks.desa = desa.features.map(f => ({ ll: pusat(f), t: f.properties.nama }));
-    DASAR.kecamatan = kec; DASAR.desa = desa;
+    if (desa) teks.desa = desa.features.map(f => ({ ll: pusat(f), t: f.properties.nama, k: f.properties.kecamatan }));
+    DASAR.kecamatan = kec; DASAR.desa = desa; DASAR.jalan = jalan;
+    let topengPilihan = null;
+    DASAR.setTopeng = fitur => {   // tutup semua selain 1 kecamatan terpilih (null = buka kembali)
+      if (topengPilihan) { map.removeLayer(topengPilihan); topengPilihan = null; }
+      if (fitur) topengPilihan = buatTopeng([fitur]).addTo(map);
+    };
+    DASAR.segarkanLabel = segarkanLabel;
 
     if (TAMPILKAN_PETA_DASAR) { grup.addTo(map); label.addTo(map); segarkanLabel(); }
     return bounds;

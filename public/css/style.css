@@ -77,3 +77,15 @@ label em{font-style:normal;font-size:11px;color:var(--mut)}
 .sec .hint{font-weight:400}
 #map.leaflet-grab{cursor:pointer}
 #map.leaflet-dragging.leaflet-grab{cursor:grabbing}
+
+.btn.kecil{padding:4px 10px;font-size:12px;margin-top:6px}
+#fKecamatan{font-size:13px;padding:6px}
+
+.tip-jarak{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:1px 6px;font:600 11px system-ui,sans-serif;color:#1f2937;box-shadow:none}
+.tip-jarak::before{display:none}
+
+.kom-ikon{background:none;border:none}
+.kom-ikon span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:16px;line-height:1}
+.kom-sw{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:1}
+.kom-chip{display:inline-block;border:1.5px solid;border-radius:99px;padding:1px 8px;margin:2px 4px 2px 0;font-size:12.5px}
+.kom-chip.pilih{background:#eef2ff;font-weight:600}

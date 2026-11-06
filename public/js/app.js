@@ -17,8 +17,12 @@ function infoAwal() {
     <p class="hint">Klik area di peta untuk memperbesar dan melihat informasinya di sini.</p>`;
 }
 
+const kecamatanTerpilih = () => (DASAR.pilihan && DASAR.kecamatan) ? DASAR.kecamatan.features.find(f => f.properties.nama === DASAR.pilihan) : null;
+
 function tutupInfo() {
   if (sorot) { map.removeLayer(sorot); sorot = null; }
+  const kec = kecamatanTerpilih();
+  if (kec) { tampilkanKecamatan(kec); return; }
   infoAwal();
   if (batasAwalPeta) map.flyToBounds(batasAwalPeta, { padding: [20, 20], duration: 0.8 });
 }
@@ -185,7 +189,7 @@ function terapkanFilter() {
   let n = 0, ha = 0;
   lbs.eachLayer(l => {
     const p = l.feature.properties;
-    const tampil = aktif[p.jenis_sawah] && p.luas_ha >= min && p.luas_ha <= max;
+    const tampil = aktif[p.jenis_sawah] && p.luas_ha >= min && p.luas_ha <= max && (!DASAR.pilihan || p.kecamatan === DASAR.pilihan);
     l._sembunyi = !tampil;
     l.setStyle({ opacity: tampil ? 1 : 0, fillOpacity: tampil ? 0.55 : 0 });
     if (tampil) { n++; ha += p.luas_ha; }
@@ -199,7 +203,11 @@ const statKec = {};   // {kecamatan: {n bidang sawah, ha}}
 
 // Cakupan proyek (KECAMATAN_PROYEK di config.js); kosong = seluruh kabupaten
 const dalamCakupanNama = nama => !KECAMATAN_PROYEK.length || KECAMATAN_PROYEK.includes(nama);
-const dalamCakupan = ll => !KECAMATAN_PROYEK.length || !!cariWilayah(ll, DASAR.kecamatan);
+const dalamCakupan = ll => {
+  if (!KECAMATAN_PROYEK.length && !DASAR.pilihan) return true;
+  const k = cariWilayah(ll, DASAR.kecamatan);
+  return !!k && (!DASAR.pilihan || k.properties.nama === DASAR.pilihan);
+};
 
 function dalamRing(x, y, ring) {
   let d = false;
@@ -303,7 +311,163 @@ function bagianWilayah(kec, desa) {
       ${desa ? `<tr><td>Desa</td><td>${esc(desa.properties.nama)} (${fmt(desa.properties.luas_ha)} ha)</td></tr>` : ""}
       <tr><td>Kecamatan</td><td>${esc(kp.nama)} (${fmt(kp.luas_ha)} ha, ${jumlahDesa} desa)</td></tr>
       <tr><td>Sawah (LBS) kecamatan</td><td>${s ? s.n.toLocaleString("id-ID") + " bidang · " + fmt(s.ha) + " ha" : "tidak ada data"}</td></tr>
-    </table></details>`;
+    </table>${DASAR.pilihan ? "" : `<button class="btn kecil" data-fokus="${esc(kp.nama)}">Filter ke kecamatan ini</button>`}</details>`;
+}
+
+// ===== Filter kecamatan + info kecamatan =====
+let ringkasan = null;
+async function muatRingkasan() {
+  try { const r = await fetch(APP.base + "data/ringkasan_kecamatan.json"); if (r.ok) ringkasan = await r.json(); } catch (e) { /* info singkat saja */ }
+}
+
+function tampilkanKecamatan(kec) {
+  const nama = kec.properties.nama, r = ringkasan && ringkasan[nama];
+  if (sorot) map.removeLayer(sorot);
+  sorot = L.layerGroup().addTo(map);
+  L.geoJSON(kec, { pane: "sorot", interactive: false, style: { color: "#111827", weight: 3, fill: false } }).addTo(sorot);
+  map.flyToBounds(L.geoJSON(kec).getBounds(), { padding: [30, 30], duration: 0.8 });
+
+  const ha = v => fmt(v) + " ha", baris = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+  const lsd = r && r.lsd, lbsR = r && r.lbs;
+  const kontak = kontakUntuk({ kecamatan: nama });
+  const pesan = `Halo ${kontak.nama}, saya tertarik berinvestasi di Kecamatan ${nama}. Mohon informasi lebih lanjut.`;
+  $("info").innerHTML = `<h2>Kecamatan ${esc(nama)}</h2>
+    <p class="hint">Peta difilter ke kecamatan ini. Klik di dalam peta untuk detail per titik.</p>
+    <details class="sec" open><summary>Wilayah</summary><table class="tbl big">
+      ${baris("Luas wilayah", ha(kec.properties.luas_ha))}${baris("Jumlah desa", r ? r.desa.length : "-")}
+      ${baris("Desa", r ? r.desa.map(esc).join(", ") : "-")}</table></details>
+    <details class="sec" open><summary>Lahan Baku Sawah (LBS)</summary>${lbsR && lbsR.bidang ? `<table class="tbl big">
+      ${baris("Jumlah bidang", lbsR.bidang.toLocaleString("id-ID"))}${baris("Sawah irigasi", ha(lbsR.irigasi_ha))}
+      ${baris("Sawah non irigasi", ha(lbsR.non_irigasi_ha))}</table>` : '<p class="hint">Tidak ada data LBS di kecamatan ini.</p>'}</details>
+    <details class="sec" open><summary>Lahan Sawah Dilindungi (LSD)</summary>${lsd && lsd.total_ha ? `<table class="tbl big">
+      ${baris("Total LSD", ha(lsd.total_ha) + " · " + lsd.bidang.toLocaleString("id-ID") + " bidang")}
+      ${baris("Ditetapkan LP2B", ha(lsd.lp2b_ha))}${baris("Ditetapkan LCP2B", ha(lsd.lcp2b_ha))}
+      ${Object.entries(lsd.kesimpulan).map(([k, v]) => baris(esc(k), ha(v))).join("")}</table>` : '<p class="hint">Tidak ada data LSD di kecamatan ini.</p>'}</details>
+    <details class="sec" open><summary>Pola ruang RTRW (6 terbesar)</summary>${r && r.pola_ruang.length ? `<table class="tbl big">
+      ${r.pola_ruang.map(([k, v]) => baris(esc(k), ha(v))).join("")}</table>` : '<p class="hint">Tidak ada data.</p>'}</details>
+    ${bagianKomoditas(nama)}
+    <div class="aksi">${tombolKontak(kontak, pesan)}</div>
+    <button class="btn" id="btnSemua">Lihat semua kecamatan</button>`;
+  $("btnSemua").addEventListener("click", () => { $("fKecamatan").value = ""; pilihKecamatan(""); });
+}
+
+function pilihKecamatan(nama) {
+  DASAR.pilihan = nama || null;
+  const kec = kecamatanTerpilih();
+  DASAR.setTopeng(kec || null);
+  DASAR.segarkanLabel();
+  terapkanFilter();
+  segarkanKomoditas();
+  if (kec) tampilkanKecamatan(kec);
+  else {
+    if (sorot) { map.removeLayer(sorot); sorot = null; }
+    infoAwal();
+    if (batasAwalPeta) map.flyToBounds(batasAwalPeta, { padding: [20, 20], duration: 0.8 });
+  }
+}
+
+function isiPilihanKecamatan() {
+  const sel = $("fKecamatan");
+  if (!DASAR.kecamatan) return;
+  DASAR.kecamatan.features.map(f => f.properties.nama).sort((x, y) => x.localeCompare(y, "id"))
+    .forEach(n => sel.insertAdjacentHTML("beforeend", `<option value="${esc(n)}">${esc(n)}</option>`));
+  sel.addEventListener("change", () => pilihKecamatan(sel.value));
+}
+
+// ===== Akses jalan: ruas jalan terdekat dari titik yang diklik =====
+const KELAS_KOLEKTOR = ["Jalan Kolektor Primer", "Jalan Kolektor Sekunder"];
+
+function jalanTerdekat(ll, saring, batas = Infinity) {
+  const kx = 111320 * Math.cos(ll.lat * Math.PI / 180), ky = 110574;   // meter per derajat bujur / lintang
+  let terbaik = null;
+  for (const f of DASAR.jalan.features) {
+    if (saring && !saring(f.properties)) continue;
+    const b = bboxFitur(f);
+    const lim = terbaik ? Math.min(terbaik.jarak, batas) : batas;
+    if (lim < Infinity) {   // lewati ruas yang kotak batasnya sudah lebih jauh dari hasil terbaik
+      const dx = Math.max(b[0] - ll.lng, 0, ll.lng - b[2]) * kx, dy = Math.max(b[1] - ll.lat, 0, ll.lat - b[3]) * ky;
+      if (Math.hypot(dx, dy) > lim) continue;
+    }
+    const g = f.geometry, garis = g.type === "LineString" ? [g.coordinates] : g.coordinates;
+    for (const ln of garis) for (let i = 1; i < ln.length; i++) {
+      const ax = (ln[i - 1][0] - ll.lng) * kx, ay = (ln[i - 1][1] - ll.lat) * ky;
+      const dx = (ln[i][0] - ll.lng) * kx - ax, dy = (ln[i][1] - ll.lat) * ky - ay, len2 = dx * dx + dy * dy;
+      const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+      const d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (d < (terbaik ? terbaik.jarak : batas)) terbaik = { jarak: d, f, titik: [ll.lat + (ay + t * dy) / ky, ll.lng + (ax + t * dx) / kx] };
+    }
+  }
+  return terbaik;
+}
+
+// Titik-titik tepi poligon (maksimal ±150 sampel) untuk mengukur jarak dari tepi lahan
+function titikTepi(f) {
+  const g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates, pts = [];
+  polys.forEach(p => p[0].forEach(c => pts.push(c)));
+  const langkah = Math.max(1, Math.ceil(pts.length / 150));
+  return pts.filter((_, i) => i % langkah === 0).map(c => L.latLng(c[1], c[0]));
+}
+function jalanTerdekatDariLahan(f, saring) {
+  let terbaik = null;
+  for (const v of titikTepi(f)) {
+    const h = jalanTerdekat(v, saring, terbaik ? terbaik.jarak : Infinity);
+    if (h) { h.dari = [v.lat, v.lng]; terbaik = h; }
+  }
+  return terbaik;
+}
+
+const fmtJarak = m => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km";
+
+function bagianAkses(ll, lahan, kec) {
+  const kosong = { html: "", gambar() {}, titikJalan: null, jarakJalan: Infinity, batasRute: null };
+  if (!DASAR.jalan) return kosong;
+  const dekat = lahan ? jalanTerdekatDariLahan(lahan) : jalanTerdekat(ll);
+  if (!dekat) return kosong;
+  const asal = dekat.dari || [ll.lat, ll.lng];
+  const nama = p => (p.Nama_Tmpt && p.Nama_Tmpt !== "Tidak Ada") ? esc(p.Nama_Tmpt) + " · " : "";
+  const chip = w => `<i class="sw" style="background:${w};display:inline-block;vertical-align:middle;margin-right:4px"></i>`;
+  const baris = [`<tr><td>Jalan terdekat</td><td>${nama(dekat.f.properties)}${esc(dekat.f.properties.Jenis.replace("Jalan ", ""))} ·
+    <b>${fmtJarak(dekat.jarak)}</b> garis lurus dari ${lahan ? "tepi lahan" : "titik klik"}</td></tr>`];
+
+  // Rute sepanjang jalan dari kantor kecamatan & kantor kabupaten menuju jalan terdekat dari lahan
+  const rute = []; let catatanPutus = "";
+  if (JARINGAN.siap) {
+    const titik = L.latLng(dekat.titik[0], dekat.titik[1]);
+    let S = snapKeJaringan(titik);
+    if (S && !JARINGAN.utama.has(JARINGAN.ruas[S.i].u)) {   // jalan terdekat terputus dari jaringan utama
+      S = snapKeJaringan(titik, true);
+      catatanPutus = `Jalan terdekat tidak tersambung ke jaringan utama pada data; rute dihitung dari jalan tersambung terdekat (${fmtJarak(S.jarak)} dari titik tersebut).`;
+    }
+    const kantorKec = kec && JARINGAN.ibukota.find(f => f.properties.Ket === "Ibukota Kecamatan" && f.properties.kecamatan === kec.properties.nama);
+    const kantorKab = JARINGAN.ibukota.find(f => f.properties.Ket === "Ibukota Kabupaten");
+    [[kantorKab, "#7c3aed", 8], [kantorKec, "#2563eb", 5]].forEach(([f, warna, tebal]) => {
+      if (!f || !S) return;
+      const E = kantorDiJaringan(f), r = E && cariRute(S, E);
+      const judul = f.properties.Nama_Tmpt;
+      if (!r) { baris.push(`<tr><td>${chip(warna)}Dari ${esc(judul)}</td><td><i>tidak ada jalur tersambung pada data jalan</i></td></tr>`); return; }
+      const via = r.ringkas.filter(x => x.m >= 100).sort((p, q) => q.m - p.m).slice(0, 3).map(x => `${esc(x.label)} (${fmtJarak(x.m)})`).join(", ");
+      baris.push(`<tr><td>${chip(warna)}Dari ${esc(judul)}</td><td><b>${fmtJarak(r.m)}</b> lewat jalan${via ? `<br><span class="hint">via ${via}</span>` : ""}</td></tr>`);
+      rute.push({ f, warna, tebal, r, judul });
+    });
+  }
+  const batasRute = rute.length ? L.latLngBounds(rute.flatMap(x => x.r.koordinat)) : null;
+  return {
+    titikJalan: dekat.titik, jarakJalan: dekat.jarak, batasRute,
+    gambar(sorot) {
+      rute.forEach(x => {   // rute menyusuri garis jalan; kantor kabupaten digambar dulu (lebar) agar rute kecamatan terlihat di atasnya
+        L.polyline(x.r.koordinat, { pane: "sorot", interactive: false, color: x.warna, weight: x.tebal, opacity: x.tebal > 6 ? 0.45 : 0.9, lineJoin: "round" }).addTo(sorot);
+        const k = x.f.geometry.coordinates;
+        L.circleMarker([k[1], k[0]], { pane: "sorot", interactive: false, radius: 6, color: "#fff", weight: 2, fillColor: x.warna, fillOpacity: 1 })
+          .bindTooltip(esc(x.judul), { permanent: true, direction: "top", className: "tip-jarak" }).addTo(sorot);
+      });
+      if (dekat.jarak >= 3) L.polyline([asal, dekat.titik], { pane: "sorot", interactive: false, color: "#6b7280", weight: 3, dashArray: "2 6" })
+        .bindTooltip(fmtJarak(dekat.jarak), { permanent: true, direction: "center", className: "tip-jarak" }).addTo(sorot);
+    },
+    html: `<details class="sec" open><summary>${lahan ? "Akses jalan menuju lahan" : "Akses jalan"}</summary><table class="tbl big">${baris.join("")}</table>
+      ${batasRute ? '<button class="btn kecil" id="btnRute">Lihat seluruh rute</button>' : ""}
+      <p class="catatan">Rute dihitung mengikuti garis jalan pada data Peta Dasar (jarak terpendek), tanpa memperhitungkan jalan satu arah, kondisi jalan, atau kemacetan.
+      Garis titik-titik abu-abu dari ${lahan ? "tepi lahan" : "titik klik"} ke jalan adalah garis lurus karena tidak ada data jalan masuk. ${catatanPutus}</p></details>`
+  };
 }
 
 function tampilkanHasil(ll, kec, desa, hasil) {
@@ -314,13 +478,19 @@ function tampilkanHasil(ll, kec, desa, hasil) {
   const poligon = hasil.filter(h => h.jenis === "lbs" || h.l.tipe === "area").sort((x, y) => luasBBox(x.f) - luasBBox(y.f));
   const kecil = poligon[0];
   if (kecil) L.geoJSON(kecil.f, { pane: "sorot", interactive: false, style: { color: "#111827", weight: 3, fill: false } }).addTo(sorot);
+  const terpilihKom = komoditasTerpilih; komoditasTerpilih = null;
+  const lahanHit = hasil.find(h => h.jenis === "lbs");
+  const akses = bagianAkses(ll, lahanHit ? lahanHit.f : null, kec);
+  akses.gambar(sorot);
   L.circleMarker(ll, { pane: "sorot", interactive: false, radius: 6, color: "#111827", weight: 2, fillColor: "#fff", fillOpacity: 1 }).addTo(sorot);
 
   // Zoom: ke objek kecil yang diklik; kalau objeknya besar, ke titik klik; kalau tidak ada objek, ke kecamatan
   if (!hasil.length) map.flyToBounds(L.geoJSON(kec).getBounds(), { padding: [30, 30], duration: 0.8 });
   else if (kecil && luasBBox(kecil.f) < 0.2 * luasBatas(batasAwalPeta)) {
     const b = bboxFitur(kecil.f);
-    map.flyToBounds([[b[1], b[0]], [b[3], b[2]]], { padding: [40, 40], maxZoom: 17, duration: 0.8 });
+    const bb = L.latLngBounds([[b[1], b[0]], [b[3], b[2]]]);
+    if (akses.titikJalan && akses.jarakJalan < 3000) bb.extend(akses.titikJalan);   // pastikan jalan masuk ikut terlihat
+    map.flyToBounds(bb, { padding: [40, 40], maxZoom: 17, duration: 0.8 });
   } else map.flyTo(ll, Math.min(Math.max(map.getZoom() + 1.5, 11), 14), { duration: 0.8 });
 
   const lbsHit = hasil.find(h => h.jenis === "lbs");
@@ -334,10 +504,14 @@ function tampilkanHasil(ll, kec, desa, hasil) {
   $("info").innerHTML = `<h2>${esc(desa ? "Desa " + desa.properties.nama : "Kecamatan " + kec.properties.nama)}</h2>
     <p class="hint">${desa ? "Kecamatan " + esc(kec.properties.nama) + " · " : ""}${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}</p>
     <p class="hint">${hasil.length ? hasil.length + " objek pada titik ini dari layer yang aktif" : "Tidak ada layer aktif di titik ini. Centang layer di panel kiri untuk melihat datanya."}</p>
-    ${bagianWilayah(kec, desa)}${hasil.map(h => h.jenis === "lbs" ? bagianLBS(h) : bagianTematik(h)).join("")}
-    <div class="aksi"><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${ll.lat},${ll.lng}">Buka di Google Maps</a><br>${tombolKontak(kontak, pesan)}</div>
+    ${bagianWilayah(kec, desa)}${bagianKomoditas(kec.properties.nama, terpilihKom)}${akses.html}${hasil.map(h => h.jenis === "lbs" ? bagianLBS(h) : bagianTematik(h)).join("")}
+    <div class="aksi"><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${ll.lat},${ll.lng}">Buka di Google Maps</a> ·
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll.lat},${ll.lng}">Rute ke lokasi</a><br>${tombolKontak(kontak, pesan)}</div>
     <button class="btn" id="btnTutup">Tutup &amp; lihat semua</button>`;
   $("btnTutup").addEventListener("click", tutupInfo);
+  const btnRute = $("btnRute");
+  if (btnRute) btnRute.addEventListener("click", () => map.flyToBounds(akses.batasRute, { padding: [50, 50], duration: 0.8 }));
+  document.querySelectorAll("[data-fokus]").forEach(b => b.addEventListener("click", () => { $("fKecamatan").value = b.dataset.fokus; pilihKecamatan(b.dataset.fokus); }));
 }
 
 function klikPeta(ll) {
@@ -351,7 +525,7 @@ map.on("click", e => klikPeta(e.latlng));
 async function muatLBS() {
   const sumber = DAFTAR_DATA.find(d => d.id === "lbs");
   try {
-    await muatKontak();
+    await Promise.all([muatKontak(), muatRingkasan()]);
     const res = await fetch(APP.base + sumber.file);
     if (!res.ok) throw new Error(res.status);
     const geojson = await res.json();
@@ -365,6 +539,7 @@ async function muatLBS() {
     batasAwalPeta = (await dasarSiap) || lbs.getBounds();
     map.fitBounds(batasAwalPeta);
     batasiKeBondowoso(map, batasAwalPeta);
+    isiPilihanKecamatan();
     ["fIrigasi", "fNonIrigasi", "luasMin", "luasMax"].forEach(id => $(id).addEventListener("input", terapkanFilter));
     terapkanFilter();
   } catch (e) {
@@ -372,4 +547,6 @@ async function muatLBS() {
       `<div class="err"><b>Data tidak bisa dimuat.</b><br>Jalankan lewat server lokal (VS Code → klik kanan index.html → Open with Live Server), jangan klik dua kali file HTML-nya.</div>`);
   }
 }
+muatJaringan();
+muatKomoditas();
 muatLBS();
