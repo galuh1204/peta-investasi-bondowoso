@@ -66,3 +66,9 @@ const LAYER_TEMATIK = _T.map(([id, nama, kelompok, tipe, kelas, prioritas], i) =
 // Kosongkan ([]) untuk menampilkan seluruh kabupaten.
 // Contoh:  const KECAMATAN_PROYEK = ["Pakem", "Tapen", "Wonosari"];
 const KECAMATAN_PROYEK = [];
+
+// Rute akses jalan menuju lahan (satu arah):
+//   "jalan_utama"      = dari jalan raya utama terdekat (kelas jalan di KELAS_JALAN_UTAMA) menuju lahan
+//   "kantor_kabupaten" = dari Kantor Pemerintah Kabupaten Bondowoso menuju lahan
+const ASAL_RUTE = "jalan_utama";
+const KELAS_JALAN_UTAMA = ["Jalan Kolektor Primer"];   // jalan raya utama: Bondowoso - Jember, Bondowoso - Situbondo, dan jalan protokol kota

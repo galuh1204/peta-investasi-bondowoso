@@ -63,6 +63,7 @@
   <script src="{{ asset('js/dasar.js') }}"></script>
   <script src="{{ asset('js/rute.js') }}"></script>
   <script src="{{ asset('js/komoditas.js') }}"></script>
+  <script src="{{ asset('js/bantuan.js') }}"></script>
   <script src="{{ asset('js/config.js') }}"></script>
   <script src="{{ asset('js/app.js') }}"></script>
 </body>

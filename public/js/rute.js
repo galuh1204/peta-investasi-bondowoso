@@ -1,5 +1,5 @@
 // Jaringan jalan & perutean: rute mengikuti garis jalan pada data Peta Dasar (algoritma Dijkstra).
-const JARINGAN = { siap: false, simpul: [], ruas: [], adj: [], utama: new Set(), jenis: [], nama: [], ibukota: [] };
+const JARINGAN = { siap: false, simpul: [], ruas: [], adj: [], utama: new Set(), idxUtama: new Set(), jalanUtama: new Set(), jenis: [], nama: [], ibukota: [] };
 const KX = 111320 * Math.cos(7.95 * Math.PI / 180), KY = 110574;   // meter per derajat bujur / lintang di Bondowoso
 
 async function muatJaringan() {
@@ -30,9 +30,21 @@ async function muatJaringan() {
       if (komp.length > terbesar.length) terbesar = komp;
     }
     JARINGAN.utama = new Set(terbesar);
+    // simpul yang menyentuh jalan raya utama (KELAS_JALAN_UTAMA di config.js)
+    JARINGAN.idxUtama = new Set(KELAS_JALAN_UTAMA.map(n => d.jenis.indexOf(n)).filter(i => i >= 0));
+    JARINGAN.jalanUtama = new Set();
+    JARINGAN.ruas.forEach(e => { if (JARINGAN.idxUtama.has(e.jenis)) { JARINGAN.jalanUtama.add(e.u); JARINGAN.jalanUtama.add(e.v); } });
     if (ri.ok) JARINGAN.ibukota = (await ri.json()).features;
     JARINGAN.siap = true;
   } catch (e) { /* peta tetap jalan tanpa rute */ }
+}
+
+// "JLN. PB. SUDIRMAN (BONDOWOSO) (JKP-2)" -> "Jln. Pb. Sudirman"
+function bersihkanNama(s) {
+  if (!s || s === "Tidak Ada") return "";
+  let t = s.replace(/\s*\([^)]*\)/g, "").trim();
+  if (t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|[\s.(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  return t;
 }
 
 // Titik terdekat pada jaringan jalan: {i: indeks ruas, s: posisi sepanjang ruas (m), jarak (m), titik: [lat, lng]}
@@ -117,7 +129,7 @@ function cariRute(S, E) {
   }
   if (terbaik === Infinity) return null;
 
-  const label = e => JARINGAN.nama[e.nama] || JARINGAN.jenis[e.jenis].replace("Jalan ", "");
+  const label = e => bersihkanNama(JARINGAN.nama[e.nama]) || JARINGAN.jenis[e.jenis].replace("Jalan ", "");
   const potongan = [];   // [{label, m, koordinat}]
   if (langsung) {
     potongan.push({ label: label(eS), m: terbaik, koordinat: potongRuas(eS, S.s, E.s) });
@@ -143,4 +155,40 @@ function cariRute(S, E) {
 function kantorDiJaringan(f) {
   if (!f._sn) f._sn = snapKeJaringan(L.latLng(f.geometry.coordinates[1], f.geometry.coordinates[0]), true);
   return f._sn;
+}
+
+// Balik arah rute: dari titik E menuju S
+function balikRute(r) {
+  return { m: r.m, koordinat: r.koordinat.slice().reverse(), ringkas: r.ringkas.slice().reverse(), asal: r.koordinat[r.koordinat.length - 1] };
+}
+
+// Rute satu arah dari jalan raya utama terdekat (menurut jarak lewat jalan) menuju titik S.
+// Hasil: {m, koordinat (urut dari jalan utama ke S), ringkas, asal, namaJalanUtama, langsung} atau null
+function cariRuteDariJalanUtama(S) {
+  const R = JARINGAN.ruas, n = JARINGAN.simpul.length, eS = R[S.i];
+  const label = e => bersihkanNama(JARINGAN.nama[e.nama]) || JARINGAN.jenis[e.jenis].replace("Jalan ", "");
+  if (JARINGAN.idxUtama.has(eS.jenis)) return { langsung: true, m: 0, koordinat: [S.titik], ringkas: [], asal: S.titik, namaJalanUtama: label(eS) };
+  const dist = new Float64Array(n).fill(Infinity), dari = new Int32Array(n).fill(-1), lewat = new Int32Array(n).fill(-1), h = new Tumpukan();
+  const awal = (node, c) => { if (c < dist[node]) { dist[node] = c; h.dorong(c, node); } };
+  awal(eS.u, S.s); awal(eS.v, eS.len - S.s);
+  let target = -1;
+  while (h.panjang) {
+    const [c, x] = h.ambil();
+    if (c > dist[x]) continue;
+    if (JARINGAN.jalanUtama.has(x)) { target = x; break; }
+    for (const [y, w, ri] of JARINGAN.adj[x]) if (c + w < dist[y]) { dist[y] = c + w; dari[y] = x; lewat[y] = ri; h.dorong(c + w, y); }
+  }
+  if (target < 0) return null;
+  const jalur = []; let x = target;
+  while (dari[x] !== -1) { jalur.push({ dari: dari[x], ke: x, ri: lewat[x] }); x = dari[x]; }
+  jalur.reverse();
+  const mulai = x;   // simpul pertama dari titik S
+  const potongan = [{ label: label(eS), m: mulai === eS.u ? S.s : eS.len - S.s, koordinat: potongRuas(eS, S.s, mulai === eS.u ? 0 : eS.len) }];
+  jalur.forEach(j => { const e = R[j.ri], maju = e.u === j.dari; potongan.push({ label: label(e), m: e.len, koordinat: potongRuas(e, maju ? 0 : e.len, maju ? e.len : 0) }); });
+  const urut = potongan.slice().reverse().map(p => ({ label: p.label, m: p.m, koordinat: p.koordinat.slice().reverse() }));   // arah: jalan utama -> S
+  const koordinat = []; urut.forEach(p => p.koordinat.forEach(c => koordinat.push(c)));
+  const ringkas = [];
+  urut.forEach(p => { const t = ringkas[ringkas.length - 1]; if (t && t.label === p.label) t.m += p.m; else ringkas.push({ label: p.label, m: p.m }); });
+  const eU = JARINGAN.adj[target].map(a => R[a[2]]).find(e => JARINGAN.idxUtama.has(e.jenis));
+  return { m: dist[target], koordinat, ringkas, asal: koordinat[0], namaJalanUtama: eU ? label(eU) : "jalan utama" };
 }

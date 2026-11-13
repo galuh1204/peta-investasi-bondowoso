@@ -92,12 +92,12 @@ function pasangPetaDasar(map) {
 
     let bounds = null;
     if (wilayah) {
-      L.geoJSON(wilayah, { ...opsi, style: { stroke: false, fillColor: "#fafafa", fillOpacity: 1 } }).addTo(grup);
-      bounds = L.geoJSON(wilayah, { pane: "batas", interactive: false, style: { color: "#334155", weight: 2.5, fill: false } }).addTo(map).getBounds();
+      L.geoJSON(wilayah, { ...opsi, style: { stroke: false, fillColor: "#f6fbf7", fillOpacity: 1 } }).addTo(grup);
+      bounds = L.geoJSON(wilayah, { pane: "batas", interactive: false, style: { color: "#15803d", weight: 3, fill: false } }).addTo(map).getBounds();
     }
     if (cakupan && kec) buatTopeng(kec.features).addTo(map);   // tutup semua yang di luar kecamatan proyek
-    if (desa)  L.geoJSON(desa, { ...opsi, style: { color: "#cbd5e1", weight: 0.6, fill: false } }).addTo(grup);
-    if (kec)   L.geoJSON(kec, { ...opsi, style: { color: "#94a3b8", weight: 1.3, fill: false } }).addTo(grup);
+    if (desa)  L.geoJSON(desa, { ...opsi, style: { color: "#86efac", weight: 0.9, fill: false } }).addTo(grup);
+    if (kec)   L.geoJSON(kec, { ...opsi, style: { color: "#4ade80", weight: 1.6, fill: false } }).addTo(grup);
     if (jalan) L.geoJSON(jalan, { ...opsi, style: f => ({ color: "#9ca3af", weight: LEBAR_JALAN[f.properties.Jenis] || 0.8 }) }).addTo(grup);
 
     const pusat = f => L.geoJSON(f).getBounds().getCenter();

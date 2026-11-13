@@ -89,3 +89,31 @@ label em{font-style:normal;font-size:11px;color:var(--mut)}
 .kom-sw{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:1}
 .kom-chip{display:inline-block;border:1.5px solid;border-radius:99px;padding:1px 8px;margin:2px 4px 2px 0;font-size:12.5px}
 .kom-chip.pilih{background:#eef2ff;font-weight:600}
+
+/* ===== bantuan & petunjuk ===== */
+.remah{position:sticky;top:-18px;z-index:2;margin:-18px -18px 12px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.remah a{color:#15803d;text-decoration:underline;text-underline-offset:2px}
+.remah a:hover{color:#166534}
+.remah b{color:var(--txt)}
+.tip{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:13px}
+.tip a{display:inline-block;margin-top:4px;color:#15803d}
+.petunjuk-peta{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:900;max-width:min(70%,640px);padding:7px 14px;border-radius:99px;
+  background:rgba(20,83,45,.92);color:#fff;font:12.5px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.petunjuk-kursor{position:absolute;z-index:950;display:none;max-width:250px;padding:5px 9px;border-radius:6px;background:#14532d;color:#fff;
+  font:12px/1.35 system-ui,sans-serif;pointer-events:none;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.toast-peta{position:absolute;left:50%;bottom:78px;transform:translateX(-50%) translateY(10px);z-index:960;max-width:min(80%,520px);padding:9px 14px;border-radius:8px;
+  background:#1f2937;color:#fff;font:13px/1.4 system-ui,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast-peta.tampil{opacity:1;transform:translateX(-50%)}
+.memuat-peta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:970;padding:10px 16px;border-radius:99px;background:#fff;color:#1f2937;
+  font:13px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}
+.memuat-peta[hidden]{display:none}
+.putar{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid #86efac;border-top-color:#15803d;border-radius:50%;vertical-align:-2px;animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+.bantuan{position:absolute;right:12px;top:52px;z-index:980;width:min(320px,calc(100% - 24px));padding:14px 16px;border-radius:10px;background:#fff;color:#1f2937;
+  font:13px/1.45 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.bantuan[hidden]{display:none}
+.bantuan ol{margin:8px 0 12px;padding-left:18px}
+.bantuan li{margin-bottom:6px}
+.kontrol-tombol{border:0;font:13px system-ui,sans-serif;cursor:pointer}
+.kontrol-tombol:hover{background:#f0fdf4}
+@media (max-width:720px){.petunjuk-peta{bottom:22px;max-width:86%;font-size:12px}.toast-peta{bottom:70px}}

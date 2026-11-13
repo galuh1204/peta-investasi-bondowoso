@@ -16,10 +16,11 @@ async function muatKomoditas() {
       t._m = L.marker([t.lat, t.lng], { keyboard: false, zIndexOffset: 500,
         icon: L.divIcon({ className: "kom-ikon", html: `<span style="background:${k.warna}">${k.emoji}</span>`, iconSize: [30, 30] }) })
         .bindTooltip(`${esc(k.nama)} · Kec. ${esc(t.kec)}`);
-      t._m.on("click", () => { komoditasTerpilih = t; klikPeta(L.latLng(t.lat, t.lng)); });
+      t._m.on("click", () => klikKomoditas(t));
     });
     bangunPanelKomoditas();
     segarkanKomoditas();
+    if (tingkatInfo === "awal") infoAwal();
   } catch (e) { /* peta tetap jalan tanpa komoditas */ }
 }
 
@@ -55,4 +56,14 @@ function bagianKomoditas(kecamatan, terpilih) {
         return `<span class="kom-chip${x === terpilih ? " pilih" : ""}" style="border-color:${k.warna}">${k.emoji} ${esc(k.nama)}</span>`; }).join("")
     : '<p class="hint">Belum ada komoditas unggulan tercatat untuk kecamatan ini.</p>';
   return `<details class="sec" open><summary>Komoditas unggulan kecamatan</summary>${isi}</details>`;
+}
+
+// Bagian panel info kabupaten: tiap komoditas unggulan dan kecamatan penghasilnya
+function ringkasKomoditasKabupaten() {
+  if (!KOMODITAS.daftar.length) return "";
+  const baris = KOMODITAS.daftar.map(k => {
+    const kec = KOMODITAS.titik.filter(t => t.k === k.id).map(t => t.kec);
+    return `<tr><td>${k.emoji} ${esc(k.nama)}</td><td>${kec.map(esc).join(", ")}</td></tr>`;
+  }).join("");
+  return `<details class="sec"><summary>Komoditas unggulan</summary><table class="tbl big">${baris}</table></details>`;
 }
