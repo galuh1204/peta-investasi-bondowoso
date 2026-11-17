@@ -1,7 +1,10 @@
 // Peta dasar lokal khusus Bondowoso: batas kecamatan/desa, jalan, dan nama kecamatan/desa.
 // Tidak memakai OpenStreetMap, jadi kabupaten lain tidak ikut tampil.
 const TAMPILKAN_PETA_DASAR = true;
-const DASAR = { kecamatan: null, desa: null, jalan: null, pilihan: null };   // diisi setelah data dimuat; pilihan = kecamatan yang sedang difilter
+const DASAR = { kecamatan: null, desa: null, jalan: null, pilihan: null };   // diisi setelah data dimuat
+// DASAR.pilihan = null (tanpa filter) atau Set nama kecamatan yang dipilih di Filter kecamatan (bisa beberapa sekaligus)
+const dalamPilihan = nama => !DASAR.pilihan || DASAR.pilihan.has(nama);
+const namaPilihanTunggal = () => (DASAR.pilihan && DASAR.pilihan.size === 1) ? [...DASAR.pilihan][0] : null;
 
 (function () {
   const css = document.createElement("style");
@@ -58,9 +61,9 @@ function pasangPetaDasar(map) {
         if (++n >= maks) break;
       }
     };
-    const p = DASAR.pilihan;   // kalau ada kecamatan terpilih, label lain disembunyikan
-    if (z < 12) tambah(teks.kec, "lbl-kec", 30, p ? it => it.t === p : null);
-    else tambah(teks.desa, "lbl-desa", 230, p ? it => it.k === p : null);
+    const p = DASAR.pilihan;   // kalau ada kecamatan terpilih, label kecamatan lain disembunyikan
+    if (z < 12) tambah(teks.kec, "lbl-kec", 30, p ? it => p.has(it.t) : null);
+    else tambah(teks.desa, "lbl-desa", 230, p ? it => p.has(it.k) : null);
   }
   map.on("zoomend moveend", segarkanLabel);
 
@@ -105,9 +108,9 @@ function pasangPetaDasar(map) {
     if (desa) teks.desa = desa.features.map(f => ({ ll: pusat(f), t: f.properties.nama, k: f.properties.kecamatan }));
     DASAR.kecamatan = kec; DASAR.desa = desa; DASAR.jalan = jalan;
     let topengPilihan = null;
-    DASAR.setTopeng = fitur => {   // tutup semua selain 1 kecamatan terpilih (null = buka kembali)
+    DASAR.setTopeng = fitur => {   // tutup semua selain kecamatan terpilih; fitur = daftar fitur kecamatan (null = buka kembali)
       if (topengPilihan) { map.removeLayer(topengPilihan); topengPilihan = null; }
-      if (fitur) topengPilihan = buatTopeng([fitur]).addTo(map);
+      if (fitur && fitur.length) topengPilihan = buatTopeng(fitur).addTo(map);
     };
     DASAR.segarkanLabel = segarkanLabel;
 

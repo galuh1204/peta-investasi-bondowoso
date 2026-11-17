@@ -13,6 +13,12 @@
       <h1>Peta Investasi Daerah</h1>
       <p class="sub">Kabupaten Bondowoso, Jawa Timur</p>
 
+      <section class="cari">
+        <label class="visually-hidden" for="cari">Cari</label>
+        <input type="search" id="cari" placeholder="Cari desa, kecamatan, lahan (ID), atau komoditas…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hasilCari">
+        <ul id="hasilCari" role="listbox" hidden></ul>
+      </section>
+
       <section>
         <h2>Ringkasan tampilan</h2>
         <div class="stat">
@@ -22,8 +28,12 @@
       </section>
 
       <section>
-        <h2>Filter kecamatan</h2>
-        <select id="fKecamatan" class="pilih-kelas"><option value="">Semua kecamatan</option></select>
+        <h2>Filter kecamatan <small id="kecInfo">Semua kecamatan</small></h2>
+        <div class="aksi-kec">
+          <button type="button" class="btn kecil" id="kecBersih">Kosongkan</button>
+        </div>
+        <div id="kecDaftar" class="kec-daftar" role="group" aria-label="Pilih kecamatan">Memuat...</div>
+        <p class="catatan">Centang satu atau beberapa kecamatan untuk menampilkan lahannya saja. Tanpa centang = semua kecamatan.</p>
       </section>
 
       <section>
@@ -64,6 +74,8 @@
   <script src="{{ asset('js/rute.js') }}"></script>
   <script src="{{ asset('js/komoditas.js') }}"></script>
   <script src="{{ asset('js/bantuan.js') }}"></script>
+  <script src="{{ asset('js/filter.js') }}"></script>
+  <script src="{{ asset('js/cari.js') }}"></script>
   <script src="{{ asset('js/config.js') }}"></script>
   <script src="{{ asset('js/app.js') }}"></script>
 </body>

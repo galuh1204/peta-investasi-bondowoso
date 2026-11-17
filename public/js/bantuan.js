@@ -9,6 +9,8 @@ function remah(level, kn, dn, label) {
   const a = (nav, teks, k, d) => `<a href="#" data-nav="${nav}"${k ? ` data-kec="${esc(k)}"` : ""}${d ? ` data-desa="${esc(d)}"` : ""}>${teks}</a>`;
   const bagian = [a("kab", "Bondowoso")];
   if (level === "kecamatan") bagian.push(`<b>Kec. ${esc(kn)}</b>`);
+  else if (level === "pilihan") bagian.push(`<b>${kn} kecamatan terpilih</b>`);
+  else if (level === "teks") bagian.push(`<b>${esc(label)}</b>`);
   else if (level === "desa") { bagian.push(a("kec", "Kec. " + esc(kn), kn)); bagian.push(`<b>Desa ${esc(dn)}</b>`); }
   else if (level === "detail") {
     bagian.push(a("kec", "Kec. " + esc(kn), kn));
@@ -29,7 +31,7 @@ function perbaruiPetunjuk() {
   const filter = !!DASAR.pilihan;
   let t;
   if (tingkatInfo === "awal") t = filter ? "Mode filter: klik titik mana pun di peta untuk detailnya" : "Klik desa mana pun di peta untuk melihat informasinya";
-  else if (tingkatInfo === "kecamatan") t = filter ? "Mode filter: klik titik mana pun di kecamatan ini untuk detailnya" : "Klik desa di dalam kecamatan ini untuk melihat info desa";
+  else if (tingkatInfo === "kecamatan") t = filter ? "Mode filter: klik titik mana pun di kecamatan terpilih untuk detailnya" : "Klik desa di dalam kecamatan ini untuk melihat info desa";
   else if (tingkatInfo === "desa") t = "Klik lagi di dalam desa untuk detail titik · klik lahan sawah untuk detail dan rute jalan · klik desa lain untuk pindah";
   else t = "Klik titik lain untuk detail berikutnya · Esc atau tulisan di atas panel kanan untuk kembali";
   _petunjuk.textContent = t;

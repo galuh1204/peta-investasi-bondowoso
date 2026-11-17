@@ -117,3 +117,21 @@ label em{font-style:normal;font-size:11px;color:var(--mut)}
 .kontrol-tombol{border:0;font:13px system-ui,sans-serif;cursor:pointer}
 .kontrol-tombol:hover{background:#f0fdf4}
 @media (max-width:720px){.petunjuk-peta{bottom:22px;max-width:86%;font-size:12px}.toast-peta{bottom:70px}}
+
+/* ===== pencarian & filter kecamatan ===== */
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+section.cari{position:sticky;top:-18px;z-index:3;margin:-18px -18px 14px;padding:12px 18px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+#cari{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--txt);font:inherit}
+#cari:focus{outline:2px solid #86efac;border-color:#22c55e}
+#hasilCari{list-style:none;margin:6px 0 0;padding:0;max-height:46vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+#hasilCari[hidden]{display:none}
+#hasilCari li{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line)}
+#hasilCari li:last-child{border-bottom:0}
+#hasilCari li:hover,#hasilCari li.aktif{background:#f0fdf4}
+#hasilCari li.kosong{cursor:default;color:var(--mut)}
+#hasilCari .ikon{flex:none;width:22px;text-align:center}
+#hasilCari small{display:block;color:var(--mut);font-size:12px}
+h2 small{margin-left:6px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--txt)}
+.aksi-kec{display:flex;gap:6px;margin-bottom:6px}
+.kec-daftar{display:grid;grid-template-columns:1fr 1fr;gap:0 6px;max-height:210px;overflow-y:auto;padding:4px 8px;border:1px solid var(--line);border-radius:8px}
+.kec-daftar label{padding:3px 0;font-size:13px}

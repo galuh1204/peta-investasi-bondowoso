@@ -40,7 +40,7 @@ function segarkanKomoditas() {
   KOMODITAS.grup.clearLayers();
   const hitung = {};
   KOMODITAS.titik.forEach(t => {
-    if (DASAR.pilihan && t.kec !== DASAR.pilihan) return;
+    if (!dalamPilihan(t.kec)) return;
     if (!dalamCakupanNama(t.kec)) return;
     hitung[t.k] = (hitung[t.k] || 0) + 1;
     if (KOMODITAS.aktif.has(t.k)) KOMODITAS.grup.addLayer(t._m);
