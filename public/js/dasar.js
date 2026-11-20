@@ -6,19 +6,13 @@ const DASAR = { kecamatan: null, desa: null, jalan: null, pilihan: null };   // 
 const dalamPilihan = nama => !DASAR.pilihan || DASAR.pilihan.has(nama);
 const namaPilihanTunggal = () => (DASAR.pilihan && DASAR.pilihan.size === 1) ? [...DASAR.pilihan][0] : null;
 
-(function () {
-  const css = document.createElement("style");
-  css.textContent = `
-    .kontrol-dasar{display:flex;align-items:center;gap:6px;background:#fff;color:#1b2631;padding:6px 10px;border-radius:8px;
-      box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font:13px system-ui,sans-serif}
-    #map{background:#e5e7eb}
-    .lbl{pointer-events:none;background:none;border:none}
-    .lbl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
-    .lbl-kec span{font:600 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#1f2937}
-    .lbl-desa span{font:11px system-ui,sans-serif;color:#475569}
-`;
-  document.head.appendChild(css);
-})();
+// Tema gelap/terang diatur lewat atribut data-tema pada <html> (lihat tema.js)
+const temaGelap = () => document.documentElement.dataset.tema === "gelap";
+const PALET_PETA = {
+  terang: { isi: "#f6fbf7", topeng: "#e5e7eb", kabupaten: "#15803d", kecamatan: "#4ade80", desa: "#86efac", jalan: "#9ca3af" },
+  gelap:  { isi: "#18212b", topeng: "#0b1016", kabupaten: "#4ade80", kecamatan: "#2fa863", desa: "#34845a", jalan: "#6b7788" }
+};
+const paletPeta = () => PALET_PETA[temaGelap() ? "gelap" : "terang"];
 
 const escLabel = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 async function muatDasar(nama) {
@@ -36,6 +30,8 @@ function pasangPetaDasar(map) {
   const opsi = { pane: "dasar", renderer: L.canvas({ pane: "dasar" }), interactive: false };
   const grup = L.layerGroup(), label = L.layerGroup();
   const teks = { kec: [], desa: [] };
+  const topengAktif = [];   // penutup yang sedang terpasang (untuk ganti warna saat tema berubah)
+  const lapis = {};          // lapisan peta dasar (untuk ganti warna saat tema berubah)
 
   // Poligon abu-abu seukuran dunia dengan lubang di kecamatan yang dipilih (menutup yang lain)
   function buatTopeng(fiturKec) {
@@ -45,7 +41,7 @@ function pasangPetaDasar(map) {
       polys.forEach(p => lubang.push(p[0].map(([x, y]) => [y, x])));
     });
     return L.polygon([[[-85, -180], [-85, 180], [85, 180], [85, -180]], ...lubang],
-      { pane: "topeng", stroke: false, fillColor: "#e5e7eb", fillOpacity: 1, interactive: false });
+      { pane: "topeng", stroke: false, fillColor: paletPeta().topeng, fillOpacity: 1, interactive: false });
   }
 
   function segarkanLabel() {
@@ -95,13 +91,15 @@ function pasangPetaDasar(map) {
 
     let bounds = null;
     if (wilayah) {
-      L.geoJSON(wilayah, { ...opsi, style: { stroke: false, fillColor: "#f6fbf7", fillOpacity: 1 } }).addTo(grup);
-      bounds = L.geoJSON(wilayah, { pane: "batas", interactive: false, style: { color: "#15803d", weight: 3, fill: false } }).addTo(map).getBounds();
+      lapis.isi = L.geoJSON(wilayah, { ...opsi, style: { stroke: false, fillColor: paletPeta().isi, fillOpacity: 1 } }).addTo(grup);
+      lapis.kab = L.geoJSON(wilayah, { pane: "batas", interactive: false, style: { color: paletPeta().kabupaten, weight: 3, fill: false } }).addTo(map);
+      bounds = lapis.kab.getBounds();
     }
-    if (cakupan && kec) buatTopeng(kec.features).addTo(map);   // tutup semua yang di luar kecamatan proyek
-    if (desa)  L.geoJSON(desa, { ...opsi, style: { color: "#86efac", weight: 0.9, fill: false } }).addTo(grup);
-    if (kec)   L.geoJSON(kec, { ...opsi, style: { color: "#4ade80", weight: 1.6, fill: false } }).addTo(grup);
-    if (jalan) L.geoJSON(jalan, { ...opsi, style: f => ({ color: "#9ca3af", weight: LEBAR_JALAN[f.properties.Jenis] || 0.8 }) }).addTo(grup);
+    if (cakupan && kec) topengAktif.push(buatTopeng(kec.features).addTo(map));   // tutup semua yang di luar kecamatan proyek
+    if (desa)  lapis.desa = L.geoJSON(desa, { ...opsi, style: { color: paletPeta().desa, weight: 0.9, fill: false } }).addTo(grup);
+    if (kec)   lapis.kec = L.geoJSON(kec, { ...opsi, style: { color: paletPeta().kecamatan, weight: 1.6, fill: false } }).addTo(grup);
+    const gayaJalan = f => ({ color: paletPeta().jalan, weight: LEBAR_JALAN[f.properties.Jenis] || 0.8 });
+    if (jalan) lapis.jalan = L.geoJSON(jalan, { ...opsi, style: gayaJalan }).addTo(grup);
 
     const pusat = f => L.geoJSON(f).getBounds().getCenter();
     if (kec)  teks.kec = kec.features.map(f => ({ ll: pusat(f), t: f.properties.nama }));
@@ -113,6 +111,15 @@ function pasangPetaDasar(map) {
       if (fitur && fitur.length) topengPilihan = buatTopeng(fitur).addTo(map);
     };
     DASAR.segarkanLabel = segarkanLabel;
+    DASAR.terapkanTema = () => {   // ganti warna peta dasar saat tema terang/gelap berubah
+      const P = paletPeta();
+      if (lapis.isi) lapis.isi.setStyle({ fillColor: P.isi });
+      if (lapis.kab) lapis.kab.setStyle({ color: P.kabupaten });
+      if (lapis.kec) lapis.kec.setStyle({ color: P.kecamatan });
+      if (lapis.desa) lapis.desa.setStyle({ color: P.desa });
+      if (lapis.jalan) lapis.jalan.setStyle(gayaJalan);
+      [...topengAktif, topengPilihan].forEach(t => { if (t) t.setStyle({ fillColor: P.topeng }); });
+    };
 
     if (TAMPILKAN_PETA_DASAR) { grup.addTo(map); label.addTo(map); segarkanLabel(); }
     return bounds;

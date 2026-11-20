@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peta Investasi Daerah – Bondowoso</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Pasang tema sebelum halaman digambar supaya tidak berkedip: pilihan tersimpan, atau ikuti pengaturan perangkat
+    (function () {
+      var t = null; try { t = localStorage.getItem("peta_tema"); } catch (e) {}
+      if (t !== "gelap" && t !== "terang") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "gelap" : "terang";
+      document.documentElement.dataset.tema = t; document.documentElement.style.colorScheme = t === "gelap" ? "dark" : "light";
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
@@ -38,11 +47,13 @@
 
       <section>
         <h2>Komoditas unggulan</h2>
+        <div class="pintas" data-pilih="#komoditas input"><button type="button" class="tautan" data-aksi="semua">Pilih semua</button> · <button type="button" class="tautan" data-aksi="kosong">Kosongkan</button></div>
         <div id="komoditas">Memuat...</div>
       </section>
 
       <section>
         <h2>Lahan Baku Sawah (LBS)</h2>
+        <div class="pintas" data-pilih="#fIrigasi, #fNonIrigasi"><button type="button" class="tautan" data-aksi="semua">Pilih semua</button> · <button type="button" class="tautan" data-aksi="kosong">Kosongkan</button></div>
         <label><input type="checkbox" id="fIrigasi" checked><i class="sw irigasi"></i>Sawah irigasi</label>
         <label><input type="checkbox" id="fNonIrigasi" checked><i class="sw nonirigasi"></i>Sawah non irigasi</label>
         <div class="row">
@@ -53,6 +64,7 @@
 
       <section>
         <h2>Layer tematik</h2>
+        <div class="pintas" data-pilih="#layerTematik input"><button type="button" class="tautan" data-aksi="semua">Pilih semua</button> · <button type="button" class="tautan" data-aksi="kosong">Kosongkan</button></div>
         <div id="layerTematik">Memuat daftar layer...</div>
       </section>
 
@@ -76,6 +88,8 @@
   <script src="{{ asset('js/bantuan.js') }}"></script>
   <script src="{{ asset('js/filter.js') }}"></script>
   <script src="{{ asset('js/cari.js') }}"></script>
+  <script src="{{ asset('js/pintas.js') }}"></script>
+  <script src="{{ asset('js/tema.js') }}"></script>
   <script src="{{ asset('js/config.js') }}"></script>
   <script src="{{ asset('js/app.js') }}"></script>
 </body>

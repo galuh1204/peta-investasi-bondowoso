@@ -61,10 +61,11 @@ function keluarKecamatan() {
   if (batasAwalPeta) map.flyToBounds(batasAwalPeta, { padding: [20, 20], duration: 0.8 });
 }
 
-const WARNA_SOROT = "#16a34a";   // hijau: garis tepi objek yang dipilih (tidak menyerupai warna jalan/rute)
+const warnaSorot = () => (temaGelap() ? "#4ade80" : "#16a34a");   // hijau: garis tepi objek yang dipilih (tidak menyerupai warna jalan/rute)
+const warnaBingkai = () => (temaGelap() ? "#0b1016" : "#fff");     // bingkai di sekeliling garis sorot & rute
 function gambarOutline(grup, fitur) {
-  L.geoJSON(fitur, { pane: "sorot", interactive: false, style: { color: "#fff", weight: 7, fill: false, opacity: 0.9 } }).addTo(grup);
-  L.geoJSON(fitur, { pane: "sorot", interactive: false, style: { color: WARNA_SOROT, weight: 3.5, fill: false } }).addTo(grup);
+  L.geoJSON(fitur, { pane: "sorot", interactive: false, style: { color: warnaBingkai(), weight: 7, fill: false, opacity: 0.9 } }).addTo(grup);
+  L.geoJSON(fitur, { pane: "sorot", interactive: false, style: { color: warnaSorot(), weight: 3.5, fill: false } }).addTo(grup);
 }
 
 const fiturKec = n => DASAR.kecamatan && DASAR.kecamatan.features.find(f => f.properties.nama === n);
@@ -180,7 +181,7 @@ async function bangunPanelTematik() {
   $("layerTematik").innerHTML = kelompok.map(k => {
     const items = LAYER_TEMATIK.filter(l => l.kelompok === k);
     const ada = items.filter(l => tersediaTematik.has(l.id)).length;
-    return `<details><summary>${k} <small>${ada}/${items.length} tersedia</small></summary>` +
+    return `<details><summary>${k} <small>${ada}/${items.length} tersedia</small></summary>${pintasHtml()}` +
       items.map(l => {
         const ok = tersediaTematik.has(l.id);
         return `<div class="lyr"><label class="${ok ? "" : "off"}"><input type="checkbox" data-id="${l.id}" ${ok ? "" : "disabled"}>
@@ -563,7 +564,7 @@ function bagianAkses(ll, lahan) {
     titikJalan: dekat.titik, jarakJalan: dekat.jarak, batasRute,
     gambar(sorot) {
       if (adaRute) {
-        L.polyline(r.koordinat, { pane: "sorot", interactive: false, color: "#fff", weight: 9, opacity: 0.9, lineJoin: "round" }).addTo(sorot);   // bingkai putih
+        L.polyline(r.koordinat, { pane: "sorot", interactive: false, color: warnaBingkai(), weight: 9, opacity: 0.9, lineJoin: "round" }).addTo(sorot);   // bingkai pemisah dari latar
         L.polyline(r.koordinat, { pane: "sorot", interactive: false, color: "#2563eb", weight: 5, opacity: 0.95, lineJoin: "round" }).addTo(sorot);
         L.circleMarker(r.asal, { pane: "sorot", interactive: false, radius: 7, color: "#fff", weight: 2, fillColor: "#2563eb", fillOpacity: 1 })
           .bindTooltip(esc("Mulai: " + (asalNama === "Jalan utama" ? "jalan utama " : "") + r.namaJalanUtama), { permanent: true, direction: "top", className: "tip-jarak" }).addTo(sorot);
@@ -591,7 +592,7 @@ function tampilkanHasil(ll, kec, desa, hasil) {
   gambarOutline(sorot, lahanHit ? lahanHit.f : (desa || kec));
   akses.gambar(sorot);
   if (lahanHit) {
-    L.circleMarker(ll, { pane: "sorot", interactive: false, radius: 6, color: WARNA_SOROT, weight: 2, fillColor: "#fff", fillOpacity: 1 }).addTo(sorot);
+    L.circleMarker(ll, { pane: "sorot", interactive: false, radius: 6, color: warnaSorot(), weight: 2, fillColor: "#fff", fillOpacity: 1 }).addTo(sorot);
     const b = bboxFitur(lahanHit.f), bb = L.latLngBounds([[b[1], b[0]], [b[3], b[2]]]);
     if (akses.titikJalan && akses.jarakJalan < 3000) bb.extend(akses.titikJalan);   // pastikan jalan masuk ikut terlihat
     map.flyToBounds(bb, { padding: [40, 40], maxZoom: 17, duration: 0.8 });
@@ -691,6 +692,8 @@ async function muatLBS() {
   }
 }
 pasangUX();
+pasangPintas();
+pasangTema();
 muatJaringan();
 muatKomoditas();
 muatLBS();

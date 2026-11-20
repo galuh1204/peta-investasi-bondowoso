@@ -58,7 +58,7 @@ function setHover(fitur, kunci) {
   _hoverKunci = kunci;
   if (_hoverLayer) { map.removeLayer(_hoverLayer); _hoverLayer = null; }
   if (fitur) _hoverLayer = L.geoJSON(fitur, { pane: "sorot", interactive: false,
-    style: { color: WARNA_SOROT, weight: 2, fillColor: "#22c55e", fillOpacity: 0.2 } }).addTo(map);
+    style: { color: warnaSorot(), weight: 2, fillColor: "#22c55e", fillOpacity: 0.2 } }).addTo(map);
 }
 function sembunyiHover() { if (_kursor) _kursor.style.display = "none"; setHover(null, null); }
 
@@ -89,7 +89,8 @@ function pasangUX() {
     <li><b>Klik desa</b> mana pun: peta memperbesar ke desa itu dan infonya muncul di panel kanan.</li>
     <li><b>Klik lagi</b> di dalam desa itu untuk detail titik. Klik <b>lahan sawah</b> untuk detail lahan dan rute jalan dari jalan utama.</li>
     <li><b>Panel kiri</b>: filter kecamatan, pilih layer data, dan tampilkan komoditas unggulan.</li>
-    <li><b>Kembali</b>: klik tulisan di atas panel kanan (mis. "Bondowoso"), tombol ⌂, atau tekan Esc.</li></ol>
+    <li><b>Kembali</b>: klik tulisan di atas panel kanan (mis. "Bondowoso"), tombol ⌂, atau tekan Esc.</li>
+    <li><b>Mode gelap / terang</b>: tombol di pojok kanan atas peta.</li></ol>
     <button class="btn" type="button">Mengerti</button>`);
   _bantuan.hidden = true;
   _bantuan.querySelector("button").addEventListener("click", tutupBantuan);
