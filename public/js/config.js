@@ -35,6 +35,10 @@ const PALET = ["#2563eb", "#9333ea", "#0891b2", "#be185d", "#4d7c0f", "#b45309",
 const _T = [
   ["lsd", "Lahan Sawah Dilindungi (LSD)", "LSD & LP2B", "area", "Kesimpulan", "Penting"],
 
+  ["usaha_bernama", "Usaha bernama (titik)", "Perusahaan & usaha", "titik", "Jenis_Usaha"],
+  ["fasilitas_energi", "Fasilitas energi (titik)", "Perusahaan & usaha", "titik", "Jenis"],
+  ["lsd_pengaju_izin", "Lahan dengan pengaju izin (PT/CV/UD)", "Perusahaan & usaha", "area", "Dokumen"],
+
   ["rtrw_pola_ruang", "Rencana Pola Ruang 2024", "RTRW 2024 (rencana)", "area", "Pola_Ruang", "Wajib"],
   ["rtrw_pusat_permukiman", "Sistem Pusat Permukiman", "RTRW 2024 (rencana)", "titik", "NAMOBJ", "Pendukung"],
   ["rtrw_jaringan_transportasi_pt", "Rencana Jaringan Transportasi (titik)", "RTRW 2024 (rencana)", "titik", "NAMOBJ", "Opsional"],
@@ -54,6 +58,9 @@ const _T = [
 
 // Pengaturan tambahan per layer: pilihan kolom pewarnaan & catatan yang tampil di legenda
 const EXTRA = {
+  usaha_bernama: { judulKolom: "Nama", catatan: "Daftar usaha ber-SPAL (Dinas Lingkungan Hidup, 2023). Bukan semua usaha di Bondowoso." },
+  fasilitas_energi: { judulKolom: "Nama" },
+  lsd_pengaju_izin: { judulKolom: "Pengaju", catatan: "Hanya pemohon berbadan usaha (PT, CV, UD, koperasi) pada data verifikasi LSD. Nama perorangan tidak ditampilkan." },
   lsd: {
     opsi: [["Kesimpulan", "Kesimpulan"], ["Penetapan_LP2B", "Penetapan LP2B / LCP2B"], ["Status_LSD", "Dalam / luar kawasan hutan"],
            ["Pola_Ruang_RTRW", "Pola ruang RTRW"], ["Irigasi", "Irigasi"], ["Kesesuaian_RTRW", "Kesesuaian dgn kawasan pangan RTRW"]],
@@ -62,10 +69,10 @@ const EXTRA = {
 };
 const LAYER_TEMATIK = _T.map(([id, nama, kelompok, tipe, kelas, prioritas], i) => ({ id, nama, kelompok, tipe, kelas, prioritas, warna: PALET[i % PALET.length], ...(EXTRA[id] || {}) }));
 
-// Cakupan proyek: isi nama kecamatan (persis seperti di data) untuk membatasi peta ke kecamatan itu saja.
-// Kosongkan ([]) untuk menampilkan seluruh kabupaten.
-// Contoh:  const KECAMATAN_PROYEK = ["Pakem", "Tapen", "Wonosari"];
-const KECAMATAN_PROYEK = [];
+// Cakupan proyek: nama kecamatan (persis seperti di data) tempat semua fitur peta berfungsi.
+// Kecamatan lain tetap tampil sebagai gambar peta saja (tanpa klik, filter, data, maupun pencarian).
+// Kosongkan ([]) kalau semua kecamatan di kabupaten ingin diaktifkan.
+const KECAMATAN_PROYEK = ["Prajekan", "Klabang"];
 
 // Rute akses jalan menuju lahan (satu arah):
 //   "jalan_utama"      = dari jalan raya utama terdekat (kelas jalan di KELAS_JALAN_UTAMA) menuju lahan

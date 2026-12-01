@@ -1,0 +1,6 @@
+/* Perusahaan (LKPM): UMK & Non UMK */
+.lkpm-ikon{background:none;border:none}
+.lkpm-ikon span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:14px;line-height:1}
+.lkpm-badge{display:inline-block;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600}
+.lkpm-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:baseline}
+#panel .kom-sw.lkpm-sw{border-radius:6px}

@@ -15,16 +15,21 @@
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/lkpm.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/komoditas.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/panduan.css') }}">
 </head>
 <body>
   <div id="app">
     <aside id="panel">
       <h1>Peta Investasi Daerah</h1>
       <p class="sub">Kabupaten Bondowoso, Jawa Timur</p>
+      <p class="catatan" id="cakupanInfo" hidden></p>
 
-      <section class="cari">
+      {{-- Kolom pencarian disembunyikan sementara. Hapus atribut "hidden" di bawah untuk mengaktifkannya lagi. --}}
+      <section class="cari" hidden>
         <label class="visually-hidden" for="cari">Cari</label>
-        <input type="search" id="cari" placeholder="Cari desa, kecamatan, lahan (ID), atau komoditas…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hasilCari">
+        <input type="search" id="cari" placeholder="Cari desa, kecamatan, lahan (ID), komoditas, atau perusahaan…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hasilCari">
         <ul id="hasilCari" role="listbox" hidden></ul>
       </section>
 
@@ -49,6 +54,12 @@
         <h2>Komoditas unggulan</h2>
         <div class="pintas" data-pilih="#komoditas input"><button type="button" class="tautan" data-aksi="semua">Pilih semua</button> · <button type="button" class="tautan" data-aksi="kosong">Kosongkan</button></div>
         <div id="komoditas">Memuat...</div>
+      </section>
+
+      <section>
+        <h2>Perusahaan <small>jenis usaha</small></h2>
+        <div class="pintas" data-pilih="#lkpm input"><button type="button" class="tautan" data-aksi="semua">Pilih semua</button> · <button type="button" class="tautan" data-aksi="kosong">Kosongkan</button></div>
+        <div id="lkpm">Memuat...</div>
       </section>
 
       <section>
@@ -80,11 +91,15 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script>
-    window.APP = { base: @json(url('/') . '/'), kontakUrl: @json(route('kontak')), layersUrl: @json(route('layers')) };
+    window.APP = { base: @json(url('/api') . '/'), img: @json(asset('img/komoditas') . '/'), kontakUrl: @json(route('kontak')), layersUrl: @json(route('layers')) };
   </script>
   <script src="{{ asset('js/dasar.js') }}"></script>
   <script src="{{ asset('js/rute.js') }}"></script>
   <script src="{{ asset('js/komoditas.js') }}"></script>
+  <script src="{{ asset('js/komoditas_lain.js') }}"></script>
+  <script src="{{ asset('js/perusahaan.js') }}"></script>
+  <script src="{{ asset('js/lkpm.js') }}"></script>
+  <script src="{{ asset('js/zoomlayer.js') }}"></script>
   <script src="{{ asset('js/bantuan.js') }}"></script>
   <script src="{{ asset('js/filter.js') }}"></script>
   <script src="{{ asset('js/cari.js') }}"></script>

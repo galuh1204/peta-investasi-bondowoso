@@ -81,13 +81,14 @@ function pasangPetaDasar(map) {
   return (async () => {
     let [kab, kec, desa, jalan] = await Promise.all(["kabupaten", "kecamatan", "desa", "jalan"].map(muatDasar));
 
-    // Cakupan proyek (KECAMATAN_PROYEK di config.js): hanya kecamatan terpilih yang ditampilkan
+    const kecPenuh = kec, desaPenuh = desa;   // data lengkap (sebelum disaring ke cakupan proyek), untuk tampilan peta saja
+    // Cakupan proyek (KECAMATAN_PROYEK di config.js): hanya kecamatan proyek yang berfungsi; sisanya hanya gambar peta
     const cakupan = (typeof KECAMATAN_PROYEK !== "undefined" && KECAMATAN_PROYEK.length) ? KECAMATAN_PROYEK : null;
     if (cakupan && kec) {
       kec = { ...kec, features: kec.features.filter(f => cakupan.includes(f.properties.nama)) };
       if (desa) desa = { ...desa, features: desa.features.filter(f => cakupan.includes(f.properties.kecamatan)) };
     }
-    const wilayah = cakupan ? kec : kab;   // bentuk wilayah yang diisi warna dasar & digaris tepi
+    const wilayah = kab || kec;   // seluruh kabupaten tetap tampil (diisi warna dasar & digaris tepi)
 
     let bounds = null;
     if (wilayah) {
@@ -95,20 +96,39 @@ function pasangPetaDasar(map) {
       lapis.kab = L.geoJSON(wilayah, { pane: "batas", interactive: false, style: { color: paletPeta().kabupaten, weight: 3, fill: false } }).addTo(map);
       bounds = lapis.kab.getBounds();
     }
-    if (cakupan && kec) topengAktif.push(buatTopeng(kec.features).addTo(map));   // tutup semua yang di luar kecamatan proyek
+    let opsiLuar = null;   // opsi lapisan gambar peta di luar cakupan (dipakai bersama)
+    if (cakupan && kec) {
+      topengAktif.push(buatTopeng(kec.features).addTo(map));   // tutup data di luar kecamatan proyek
+      // Di luar cakupan: hanya gambar peta (garis batas kecamatan & desa + nama kecamatan), tanpa fungsi apa pun
+      map.createPane("luar").style.zIndex = 435;                // di atas penutup, di bawah label
+      opsiLuar = { pane: "luar", renderer: L.canvas({ pane: "luar" }), interactive: false };
+      const luar = (gj, kunci) => ({ ...gj, features: gj.features.filter(f => !cakupan.includes(f.properties[kunci])) });
+      const P0 = paletPeta();
+      if (desaPenuh) lapis.luarDesa = L.geoJSON(luar(desaPenuh, "kecamatan"), { ...opsiLuar, style: { color: P0.desa, weight: 0.7, fill: false, opacity: 0.6 } }).addTo(map);
+      if (kecPenuh)  lapis.luarKec = L.geoJSON(luar(kecPenuh, "nama"), { ...opsiLuar, style: { color: P0.kecamatan, weight: 1.5, fill: false, opacity: 0.85 } }).addTo(map);
+    }
     if (desa)  lapis.desa = L.geoJSON(desa, { ...opsi, style: { color: paletPeta().desa, weight: 0.9, fill: false } }).addTo(grup);
     if (kec)   lapis.kec = L.geoJSON(kec, { ...opsi, style: { color: paletPeta().kecamatan, weight: 1.6, fill: false } }).addTo(grup);
     const gayaJalan = f => ({ color: paletPeta().jalan, weight: LEBAR_JALAN[f.properties.Jenis] || 0.8 });
     if (jalan) lapis.jalan = L.geoJSON(jalan, { ...opsi, style: gayaJalan }).addTo(grup);
+    // Jalan di luar cakupan tetap digambar (agak pudar, di bawah garis batas) supaya peta kabupaten tidak terlihat kosong.
+    // Di dalam cakupan tampil sama saja dengan jalan di atas (warna sama), jadi tidak terlihat dobel.
+    const gayaJalanLuar = f => ({ ...gayaJalan(f), opacity: 0.6 });
+    if (opsiLuar && jalan) { lapis.luarJalan = L.geoJSON(jalan, { ...opsiLuar, style: gayaJalanLuar }).addTo(map); lapis.luarJalan.bringToBack(); }
 
     const pusat = f => L.geoJSON(f).getBounds().getCenter();
-    if (kec)  teks.kec = kec.features.map(f => ({ ll: pusat(f), t: f.properties.nama }));
+    if (kecPenuh) teks.kec = kecPenuh.features.map(f => ({ ll: pusat(f), t: f.properties.nama }));   // nama semua kecamatan tetap tampil
     if (desa) teks.desa = desa.features.map(f => ({ ll: pusat(f), t: f.properties.nama, k: f.properties.kecamatan }));
     DASAR.kecamatan = kec; DASAR.desa = desa; DASAR.jalan = jalan;
     let topengPilihan = null;
     DASAR.setTopeng = fitur => {   // tutup semua selain kecamatan terpilih; fitur = daftar fitur kecamatan (null = buka kembali)
       if (topengPilihan) { map.removeLayer(topengPilihan); topengPilihan = null; }
       if (fitur && fitur.length) topengPilihan = buatTopeng(fitur).addTo(map);
+      // Saat filter kecamatan dipakai (satu atau kedua kecamatan): yang lain tertutup polos. Garis, jalan & nama di luar cakupan hanya tampil tanpa filter.
+      [lapis.luarJalan, lapis.luarDesa, lapis.luarKec].forEach(l => {
+        if (!l) return;
+        if (fitur && fitur.length) { if (map.hasLayer(l)) map.removeLayer(l); } else if (!map.hasLayer(l)) l.addTo(map);
+      });
     };
     DASAR.segarkanLabel = segarkanLabel;
     DASAR.terapkanTema = () => {   // ganti warna peta dasar saat tema terang/gelap berubah
@@ -118,6 +138,9 @@ function pasangPetaDasar(map) {
       if (lapis.kec) lapis.kec.setStyle({ color: P.kecamatan });
       if (lapis.desa) lapis.desa.setStyle({ color: P.desa });
       if (lapis.jalan) lapis.jalan.setStyle(gayaJalan);
+      if (lapis.luarJalan) lapis.luarJalan.setStyle(gayaJalanLuar);
+      if (lapis.luarDesa) lapis.luarDesa.setStyle({ color: P.desa });
+      if (lapis.luarKec) lapis.luarKec.setStyle({ color: P.kecamatan });
       [...topengAktif, topengPilihan].forEach(t => { if (t) t.setStyle({ fillColor: P.topeng }); });
     };
 

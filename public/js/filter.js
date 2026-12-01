@@ -1,6 +1,7 @@
 // Filter kecamatan berupa daftar centang: beberapa kecamatan bisa dipilih sekaligus.
 // DASAR.pilihan = null (tidak ada yang dicentang = semua kecamatan) atau Set nama kecamatan terpilih.
 
+const semuaKecLabel = () => KECAMATAN_PROYEK.length ? "Semua (" + KECAMATAN_PROYEK.join(" & ") + ")" : "Semua kecamatan";
 const centangKecamatan = () => new Set([...document.querySelectorAll("#kecDaftar input:checked")].map(c => c.dataset.kec));
 
 function pasangFilterKecamatan() {
@@ -9,20 +10,23 @@ function pasangFilterKecamatan() {
   $("kecDaftar").innerHTML = nama.map(n => `<label><input type="checkbox" data-kec="${esc(n)}"> ${esc(n)}</label>`).join("");
   $("kecDaftar").addEventListener("change", () => terapkanPilihan(centangKecamatan(), true));
   $("kecBersih").addEventListener("click", () => terapkanPilihan(null));
+  $("kecInfo").textContent = semuaKecLabel();
 }
 
 // set = Set kecamatan yang dipilih (atau null untuk mengosongkan). Kosong atau lengkap 23 = tanpa filter.
 function terapkanPilihan(set, dariCentang) {
   const total = DASAR.kecamatan ? DASAR.kecamatan.features.length : 0;
-  const efektif = set && set.size > 0 && set.size < total ? new Set(set) : null;
+  // Dengan cakupan proyek, mencentang kecamatan (termasuk semuanya) selalu berarti filter aktif: sisanya tertutup polos
+  const efektif = set && set.size > 0 && (KECAMATAN_PROYEK.length || set.size < total) ? new Set(set) : null;
   DASAR.pilihan = efektif; fokusKec = null; fokusDesa = null;   // filter menggantikan fokus dari klik
   if (!dariCentang) document.querySelectorAll("#kecDaftar input").forEach(c => { c.checked = !!set && set.has(c.dataset.kec); });
-  $("kecInfo").textContent = efektif ? `${efektif.size} dari ${total} dipilih` : "Semua kecamatan";
+  $("kecInfo").textContent = efektif ? `${efektif.size} dari ${total} dipilih` : semuaKecLabel();
   const fitur = efektif ? DASAR.kecamatan.features.filter(f => efektif.has(f.properties.nama)) : null;
   DASAR.setTopeng(fitur);
   DASAR.segarkanLabel();
   terapkanFilter();
   segarkanKomoditas();
+  if (typeof segarkanLKPM === "function") segarkanLKPM();
   if (sorot) { map.removeLayer(sorot); sorot = null; }
   if (!efektif) {
     tingkatInfo = "awal";
@@ -74,6 +78,8 @@ function tampilkanPilihan(fitur) {
       ${urut(pola).slice(0, 6).map(([k, v]) => baris(esc(k), ha(v))).join("")}</table></details>
     ${komodDi.length ? `<details class="sec"><summary>Komoditas unggulan</summary><table class="tbl big">
       ${komodDi.map(x => baris(x.k.emoji + " " + esc(x.k.nama), x.kec.map(esc).join(", "))).join("")}</table></details>` : ""}
+    ${ringkasPerusahaan(nama, "Perusahaan &amp; usaha", false)}
+    ${typeof ringkasLKPM === "function" ? ringkasLKPM(nama, "Perusahaan (LKPM): UMK &amp; Non UMK", true) : ""}
     <button class="btn" id="btnKosongkan">Kosongkan filter (lihat semua kecamatan)</button>`;
   $("btnKosongkan").addEventListener("click", () => terapkanPilihan(null));
   perbaruiPetunjuk();

@@ -1,0 +1,3 @@
+/* Tombol zoom ke layer */
+.zoom-btn{margin-left:auto;border:0;background:none;color:inherit;cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;border-radius:6px;opacity:.6}
+.zoom-btn:hover,.zoom-btn:focus-visible{opacity:1;background:rgba(127,127,127,.18)}

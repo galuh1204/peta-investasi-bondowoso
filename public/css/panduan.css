@@ -1,0 +1,18 @@
+/* Kartu "Cara memakai peta" */
+.bantuan{width:min(380px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto}
+.bantuan li{display:block;padding:0;border-bottom:0}   /* timpa aturan global li (flex + garis) */
+.bantuan ul{list-style:disc}
+.bantuan .bt-judul{font-size:15px}
+.bantuan .bt-sub{margin:2px 0 10px;opacity:.8}
+.bantuan ol.bt-langkah{list-style:none;counter-reset:langkah;margin:0 0 10px;padding:0}
+.bantuan ol.bt-langkah>li{counter-increment:langkah;position:relative;padding-left:32px;margin-bottom:12px}
+.bantuan ol.bt-langkah>li::before{content:counter(langkah);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;
+  background:#2563eb;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.bantuan ol.bt-langkah>li>b{display:block;margin-bottom:1px}
+.bantuan ol.bt-langkah>li>span{display:block;opacity:.92}
+.bantuan ul{margin:5px 0;padding-left:17px}
+.bantuan ul li{margin-bottom:2px}
+.bantuan .bt-kecil{font-size:12px;opacity:.8}
+.bantuan .bt-tips{border-top:1px solid rgba(127,127,127,.35);padding-top:8px;margin-bottom:10px}
+.bantuan>.btn{position:sticky;bottom:0;display:block;width:100%;background:var(--float-bg);box-shadow:0 -10px 0 2px var(--float-bg),0 12px 0 2px var(--float-bg)}   /* tombol selalu terlihat walau kartu di-scroll */
+.bantuan .bt-cakupan{margin:0 0 10px;padding:7px 9px;border-radius:8px;background:rgba(37,99,235,.15)}

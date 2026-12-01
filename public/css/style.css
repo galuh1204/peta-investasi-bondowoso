@@ -176,3 +176,5 @@ details > .pintas{margin:4px 0 6px}
 #panel a:not(.btn-wa),#info a:not(.btn-wa):not(.kom-chip){color:var(--link)}
 #info a.kom-chip,#panel a.kom-chip{color:var(--txt)}
 .kom-chip{background:rgba(127,127,127,.06)}
+
+.subjudul{margin:10px 0 2px;font-weight:600;font-size:12.5px;color:var(--txt)}

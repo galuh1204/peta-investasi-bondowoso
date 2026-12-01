@@ -2,7 +2,7 @@
 // tombol beranda, kartu "Cara memakai", pesan singkat (toast), dan indikator memuat.
 let _petunjuk = null, _kursor = null, _toast = null, _memuat = null, _bantuan = null;
 let _hoverLayer = null, _hoverKunci = null, _tungguHover = false, _timerToast = null;
-const KUNCI_BANTUAN = "peta_bantuan_dilihat";
+const KUNCI_BANTUAN = "peta_bantuan_dilihat_v2";   // naikkan angkanya kalau isi panduan diubah, supaya tampil lagi sekali
 
 // "Bondowoso › Kec. X › Desa Y › Lahan #12": tiap bagian yang bergaris bawah bisa diklik untuk naik tingkat
 function remah(level, kn, dn, label) {
@@ -22,6 +22,7 @@ function remah(level, kn, dn, label) {
 
 function kotakPetunjuk() {
   return `<div class="tip"><b>Klik desa mana pun</b> di peta untuk memperbesar dan melihat informasinya di sini.
+    Centang komoditas atau perusahaan di panel kiri untuk melihat titiknya.
     <a href="#" data-bantuan>Cara memakai peta</a></div>`;
 }
 
@@ -74,23 +75,41 @@ function prosesHover(ll) {
     const lh = lahanDi(ll);
     if (lh) { const p = lh.properties; fitur = lh; kunci = "L" + p.id; teks = `Lahan sawah ${p.jenis_sawah} · ${fmt(p.luas_ha)} ha — klik untuk detail dan rute jalan`; }
     else { kunci = "T"; teks = "Klik untuk detail titik ini"; }
-  } else { kunci = "X"; teks = k.aksi === "luar-cakupan" ? "Di luar kecamatan yang dipilih" : null; }
+  } else { kunci = "X"; teks = k.aksi === "luar-cakupan" && DASAR.pilihan ? "Di luar kecamatan yang dipilih" : null; }
   setHover(fitur, kunci);
   if (teks) { _kursor.textContent = teks; _kursor.style.display = "block"; } else _kursor.style.display = "none";
 }
 
 function pasangUX() {
+  const ci = $("cakupanInfo");   // catatan di panel kiri: area yang berfungsi
+  if (ci && KECAMATAN_PROYEK.length) { ci.textContent = "Fitur peta aktif di Kecamatan " + KECAMATAN_PROYEK.join(" dan ") + ". Kecamatan lain hanya tampil sebagai gambar peta."; ci.hidden = false; }
   const wadah = map.getContainer(), buat = (tag, kelas, html) => { const e = L.DomUtil.create(tag, kelas, wadah); if (html) e.innerHTML = html; return e; };
   _petunjuk = buat("div", "petunjuk-peta"); _petunjuk.setAttribute("aria-live", "polite");
   _kursor = buat("div", "petunjuk-kursor");
   _toast = buat("div", "toast-peta"); _toast.setAttribute("role", "status");
   _memuat = buat("div", "memuat-peta", '<span class="putar"></span> Memuat data peta…');
-  _bantuan = buat("div", "bantuan", `<b>Cara memakai peta</b><ol>
-    <li><b>Klik desa</b> mana pun: peta memperbesar ke desa itu dan infonya muncul di panel kanan.</li>
-    <li><b>Klik lagi</b> di dalam desa itu untuk detail titik. Klik <b>lahan sawah</b> untuk detail lahan dan rute jalan dari jalan utama.</li>
-    <li><b>Panel kiri</b>: filter kecamatan, pilih layer data, dan tampilkan komoditas unggulan.</li>
-    <li><b>Kembali</b>: klik tulisan di atas panel kanan (mis. "Bondowoso"), tombol ⌂, atau tekan Esc.</li>
-    <li><b>Mode gelap / terang</b>: tombol di pojok kanan atas peta.</li></ol>
+  _bantuan = buat("div", "bantuan", `<b class="bt-judul">Cara memakai peta</b>
+    <p class="bt-sub">Cukup 3 langkah. Klik tombol <b>?</b> kapan saja untuk membuka panduan ini lagi.</p>
+    ${KECAMATAN_PROYEK.length ? `<p class="bt-cakupan">Saat ini fitur peta aktif di <b>Kecamatan ${KECAMATAN_PROYEK.join(" dan ")}</b>. Kecamatan lain hanya tampil sebagai gambar peta.</p>` : ""}
+    <ol class="bt-langkah">
+      <li><b>Lihat info wilayah</b><span>Klik desa mana pun di peta. Peta langsung memperbesar ke desa itu dan infonya muncul di <b>panel kanan</b>.
+        Klik lagi di dalam desa untuk detail titik, atau klik <b>bidang sawah</b> untuk detail lahan dan rute jalannya.</span></li>
+      <li><b>Tampilkan data di peta</b><span>Di <b>panel kiri</b>, centang data yang ingin dilihat. Peta otomatis zoom ke datanya.</span>
+        <ul>
+          <li><b>Filter kecamatan</b>: batasi peta ke kecamatan tertentu.</li>
+          <li><b>Komoditas unggulan</b>: titik bergambar (padi, kopi, tebu, dan lainnya).</li>
+          <li><b>Perusahaan</b>: centang <b>Non UMK</b> dan/atau <b>UMK</b>.</li>
+          <li><b>Layer tematik</b>: tata ruang, sungai, jaringan energi, dan lainnya.</li>
+        </ul>
+        <span class="bt-kecil">Tombol <i>Pilih semua</i> dan <i>Kosongkan</i> mencentang atau membatalkan sekaligus.</span></li>
+      <li><b>Klik titik atau objek</b><span>Klik titik komoditas, titik perusahaan, atau objek layer: peta langsung zoom ke posisi yang diklik dan rinciannya
+        (misalnya alamat dan kegiatan usaha perusahaan) muncul di panel kanan.</span></li>
+    </ol>
+    <div class="bt-tips"><b>Kembali &amp; pengaturan</b>
+      <ul>
+        <li>Kembali ke tampilan awal: klik tulisan <b>Bondowoso</b> di atas panel kanan, tombol <b>⌂ Seluruh kabupaten</b>, atau tekan <b>Esc</b>.</li>
+        <li>Mode gelap / terang: tombol di pojok kanan atas peta.</li>
+      </ul></div>
     <button class="btn" type="button">Mengerti</button>`);
   _bantuan.hidden = true;
   _bantuan.querySelector("button").addEventListener("click", tutupBantuan);

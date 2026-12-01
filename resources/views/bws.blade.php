@@ -20,7 +20,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
-  <script>window.APP = { base: @json(url('/') . '/') };</script>
+  <script>window.APP = { base: @json(url('/api') . '/') };</script>
   <script src="{{ asset('js/dasar.js') }}"></script>
   <script src="{{ asset('js/bws.js') }}"></script>
 </body>

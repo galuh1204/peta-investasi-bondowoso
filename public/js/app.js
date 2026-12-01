@@ -24,22 +24,25 @@ function infoAwal() {
   const sec = (judul, isi, buka = true) => `<details class="sec"${buka ? " open" : ""}><summary>${judul}</summary>${isi}</details>`;
   const tabel = isi => `<table class="tbl big">${isi}</table>`;
   const persen = v => (v / r.luas_ha * 100).toFixed(1).replace(".", ",") + "%";
-  const totalJalan = Object.values(r.jalan_km).reduce((x, y) => x + y, 0);
+  const totalJalan = r.jalan_km ? Object.values(r.jalan_km).reduce((x, y) => x + y, 0) : 0;
   const kontak = kontakUntuk({});
   const pesan = `Halo ${kontak.nama}, saya tertarik berinvestasi di Kabupaten Bondowoso. Mohon informasi lebih lanjut.`;
   $("info").innerHTML = `<h2>Kabupaten Bondowoso</h2>
-    <p class="hint">Jawa Timur · ringkasan seluruh kabupaten</p>
+    <p class="hint">Jawa Timur · ${KECAMATAN_PROYEK.length ? "ringkasan Kecamatan " + KECAMATAN_PROYEK.join(" dan ") : "ringkasan seluruh kabupaten"}</p>
     ${kotakPetunjuk()}
     ${sec("Wilayah", tabel(baris("Luas wilayah", ha(r.luas_ha)) + baris("Kecamatan", r.kecamatan) + baris("Desa / kelurahan", r.desa) +
-      baris("Panjang jalan (data peta)", fmt(totalJalan) + " km") + baris("Jalan raya utama", fmt(r.jalan_km["Jalan Kolektor Primer"] || 0) + " km (kolektor primer)")))}
+      (r.jalan_km ? baris("Panjang jalan (data peta)", fmt(totalJalan) + " km") + baris("Jalan raya utama", fmt(r.jalan_km["Jalan Kolektor Primer"] || 0) + " km (kolektor primer)") : "")))}
     ${sec("Lahan Baku Sawah (LBS)", tabel(baris("Jumlah bidang", r.lbs.bidang.toLocaleString("id-ID")) + baris("Sawah irigasi", ha(r.lbs.irigasi_ha)) +
       baris("Sawah non irigasi", ha(r.lbs.non_irigasi_ha)) + baris("Terluas per kecamatan", r.sawah_terluas.map(([k, v]) => esc(k) + " " + fmt(v)).join(", ") + " ha")))}
     ${sec("Lahan Sawah Dilindungi (LSD)", tabel(baris("Total LSD", ha(r.lsd.total_ha) + " · " + r.lsd.bidang.toLocaleString("id-ID") + " bidang") +
       baris("Ditetapkan LP2B", ha(r.lsd.lp2b_ha)) + baris("Ditetapkan LCP2B", ha(r.lsd.lcp2b_ha)) +
       Object.entries(r.lsd.kesimpulan).map(([k, v]) => baris(esc(k), ha(v))).join("")))}
     ${sec("Pola ruang RTRW 2024", tabel(r.pola_ruang.slice(0, 8).map(([k, v]) => baris(esc(k), ha(v) + " · " + persen(v))).join("")), false)}
-    ${sec("Kawasan hutan", tabel(r.hutan.map(([k, v]) => baris(esc(k), ha(v))).join("")), false)}
+    ${r.hutan ? sec("Kawasan hutan", tabel(r.hutan.map(([k, v]) => baris(esc(k), ha(v))).join("")), false) : ""}
     ${typeof ringkasKomoditasKabupaten === "function" ? ringkasKomoditasKabupaten() : ""}
+    ${typeof ringkasPerusahaan === "function" && DASAR.kecamatan ? ringkasPerusahaan(DASAR.kecamatan.features.map(f => f.properties.nama), "Perusahaan &amp; usaha", false) : ""}
+    ${typeof ringkasLKPM === "function" && DASAR.kecamatan ? ringkasLKPM(DASAR.kecamatan.features.map(f => f.properties.nama), "Perusahaan (LKPM): UMK &amp; Non UMK", true) : ""}
+    ${typeof ringkasKomoditasLainKabupaten === "function" ? ringkasKomoditasLainKabupaten() : ""}
     <div class="aksi">${tombolKontak(kontak, pesan)}</div>`;
   perbaruiPetunjuk();
 }
@@ -101,7 +104,8 @@ const LABEL = { luas_ha: "Luas (ha)", panjang_km: "Panjang (km)", Ket_Tmbhan: "F
   Fungsi_Kawasan_Hutan: "Kode fungsi", Nomor_Surat_Keputusan: "Nomor SK", Keterngan: "Keterangan",
   NAMOBJ: "Nama objek", STSJRN: "Status jaringan", Pola_Ruang: "Pola ruang", Jenis_Pola_Ruang: "Jenis pola ruang",
   Kode_KP2B: "Kode KP2B", Status_LSD: "Status LSD", Pola_Ruang_RTRW: "Pola ruang RTRW", Zona_RDTR: "Zona RDTR",
-  Penetapan_LP2B: "Penetapan LP2B", Kesesuaian_RTRW: "Kesesuaian dgn kawasan pangan RTRW", jumlah_bidang: "Jumlah bidang" };
+  Penetapan_LP2B: "Penetapan LP2B", Kesesuaian_RTRW: "Kesesuaian dgn kawasan pangan RTRW", jumlah_bidang: "Jumlah bidang",
+  Jenis_Usaha: "Jenis usaha", Pengaju: "Pengaju izin", Dokumen: "Dokumen", Tipe_Hak: "Tipe hak", Kecamatan: "Kecamatan", Desa: "Desa" };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtAngka = v => typeof v === "number" ? v.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : v;
 
@@ -130,7 +134,7 @@ function barisAtribut(p) {
 
 function bagianTematik(h) {
   const { l, f } = h, p = f.properties;
-  const judul = (l.kelas && p[l.kelas]) || l.nama;
+  const judul = (l.judulKolom && p[l.judulKolom]) || (l.kelas && p[l.kelas]) || l.nama;
   return `<details class="sec" open><summary><i class="badge" style="background:${l._warna(f)}"></i>${esc(judul)}
     <span class="hint">· ${esc(l.nama)}</span></summary>
     ${l.catatan ? `<p class="catatan">${esc(l.catatan)}</p>` : ""}
@@ -204,6 +208,7 @@ async function bangunPanelTematik() {
       tematikAktif[l.id].addTo(map);
       if (l.tipe === "area") tematikAktif[l.id].bringToBack(); else tematikAktif[l.id].bringToFront();
       tampilLegenda(l);
+      if (typeof zoomKeBatas === "function") zoomKeBatas(tematikAktif[l.id].getBounds());   // baru dicentang -> otomatis zoom ke layernya
     } catch (e) {
       cb.checked = false;
       alert("Layer " + l.nama + " gagal dimuat.");
@@ -386,12 +391,32 @@ function bagianWilayah(kec, desa) {
 // ===== Filter kecamatan + info kecamatan =====
 let ringkasan = null;
 let ringkasanDesa = null;
+
+// Gabungan ringkasan beberapa kecamatan (dipakai sebagai ringkasan awal saat ada cakupan proyek)
+function ringkasanCakupan(daftar) {
+  const t = { luas_ha: 0, kecamatan: 0, desa: 0, lbs: { bidang: 0, irigasi_ha: 0, non_irigasi_ha: 0 }, sawah_terluas: [],
+    lsd: { total_ha: 0, bidang: 0, lp2b_ha: 0, lcp2b_ha: 0, kesimpulan: {} }, pola_ruang: [] }, pola = {};
+  daftar.forEach(n => {
+    const r = ringkasan[n]; if (!r) return;
+    t.kecamatan++; t.luas_ha += r.luas_ha; t.desa += r.desa.length;
+    ["bidang", "irigasi_ha", "non_irigasi_ha"].forEach(k => { t.lbs[k] += r.lbs[k]; });
+    ["total_ha", "bidang", "lp2b_ha", "lcp2b_ha"].forEach(k => { t.lsd[k] += r.lsd[k]; });
+    Object.entries(r.lsd.kesimpulan).forEach(([k, v]) => { t.lsd.kesimpulan[k] = (t.lsd.kesimpulan[k] || 0) + v; });
+    r.pola_ruang.forEach(([k, v]) => { pola[k] = (pola[k] || 0) + v; });
+    t.sawah_terluas.push([n, r.lbs.irigasi_ha + r.lbs.non_irigasi_ha]);
+  });
+  t.sawah_terluas.sort((a, b) => b[1] - a[1]);
+  t.pola_ruang = Object.entries(pola).sort((a, b) => b[1] - a[1]);
+  return t;   // tanpa jalan_km & hutan (tidak ada datanya per kecamatan)
+}
 async function muatRingkasan() {
   try {
     const [r1, r2, r3] = await Promise.all([fetch(APP.base + "data/ringkasan_kecamatan.json"), fetch(APP.base + "data/ringkasan_desa.json"), fetch(APP.base + "data/ringkasan_kabupaten.json")]);
     if (r1.ok) ringkasan = await r1.json();
     if (r2.ok) ringkasanDesa = await r2.json();
-    if (r3.ok) { ringkasanKab = await r3.json(); if (tingkatInfo === "awal") infoAwal(); }
+    if (r3.ok) ringkasanKab = await r3.json();
+    if (KECAMATAN_PROYEK.length && ringkasan) ringkasanKab = ringkasanCakupan(KECAMATAN_PROYEK);   // ringkasan awal = gabungan kecamatan proyek
+    if (ringkasanKab && tingkatInfo === "awal") infoAwal();
   } catch (e) { /* info singkat saja */ }
 }
 
@@ -426,7 +451,7 @@ function tampilkanDesa(kec, desa) {
       Object.entries(lsd.kesimpulan).map(([k, v]) => baris(esc(k), ha(v))).join("") : "", "Tidak ada lahan LSD di desa ini.")}
     ${daftar("Pola ruang RTRW", r && r.pola_ruang.length ? r.pola_ruang.map(([k, v]) => baris(esc(k), ha(v))).join("") : "", "Tidak ada data.")}
     ${r && r.hutan.length ? daftar("Kawasan hutan", r.hutan.map(([k, v]) => baris(esc(k), ha(v))).join(""), "") : ""}
-    ${bagianKomoditas(kn, terpilihKom)}
+    ${bagianKomoditas(kn, terpilihKom)}${bagianPerusahaan(kn, dn)}${typeof bagianLKPM === "function" ? bagianLKPM(kn, dn) : ""}
     <div class="aksi">${tombolKontak(kontak, pesan)}</div>
     <button class="btn" id="btnInfoKec">Info kecamatan ${esc(kn)}</button>
     ${DASAR.pilihan ? "" : '<button class="btn" id="btnFilterKec">Filter peta ke kecamatan ini</button>'}
@@ -444,6 +469,7 @@ function klikKomoditas(t) {
   const kec = fiturKec(t.kec);
   if (!kec) return;
   if (DASAR.pilihan) klikPeta(L.latLng(t.lat, t.lng)); else masukKecamatan(kec);
+  zoomKePosisi(L.latLng(t.lat, t.lng), 15);   // langsung zoom ke titik komoditas yang diklik
 }
 
 function tampilkanKecamatan(kec) {
@@ -473,7 +499,7 @@ function tampilkanKecamatan(kec) {
       ${Object.entries(lsd.kesimpulan).map(([k, v]) => baris(esc(k), ha(v))).join("")}</table>` : '<p class="hint">Tidak ada data LSD di kecamatan ini.</p>'}</details>
     <details class="sec" open><summary>Pola ruang RTRW (6 terbesar)</summary>${r && r.pola_ruang.length ? `<table class="tbl big">
       ${r.pola_ruang.slice(0, 6).map(([k, v]) => baris(esc(k), ha(v))).join("")}</table>` : '<p class="hint">Tidak ada data.</p>'}</details>
-    ${bagianKomoditas(nama, terpilihKom)}
+    ${bagianKomoditas(nama, terpilihKom)}${bagianPerusahaan(nama)}${typeof bagianLKPM === "function" ? bagianLKPM(nama) : ""}
     <div class="aksi">${tombolKontak(kontak, pesan)}</div>
     ${DASAR.pilihan ? "" : '<button class="btn" id="btnFilterKec">Filter peta ke kecamatan ini</button> '}
     <button class="btn" id="btnSemua">${DASAR.pilihan ? "Lihat semua kecamatan" : "Kembali ke seluruh kabupaten"}</button>`;
@@ -596,7 +622,8 @@ function tampilkanHasil(ll, kec, desa, hasil) {
     const b = bboxFitur(lahanHit.f), bb = L.latLngBounds([[b[1], b[0]], [b[3], b[2]]]);
     if (akses.titikJalan && akses.jarakJalan < 3000) bb.extend(akses.titikJalan);   // pastikan jalan masuk ikut terlihat
     map.flyToBounds(bb, { padding: [40, 40], maxZoom: 17, duration: 0.8 });
-  } else map.flyToBounds(L.geoJSON(desa || kec).getBounds(), { padding: [30, 30], maxZoom: 15, duration: 0.8 });
+  } else if (hasil.some(h => h.l)) zoomKeObjek(ll);   // kena objek layer -> langsung zoom ke posisi yang diklik
+  else map.flyToBounds(L.geoJSON(desa || kec).getBounds(), { padding: [30, 30], maxZoom: 15, duration: 0.8 });
 
   const polaRuang = hasil.find(h => h.l && h.l.id === "rtrw_pola_ruang");
   const kontak = kontakUntuk({ kecamatan: kec.properties.nama, desa: desa && desa.properties.nama });
@@ -609,7 +636,7 @@ function tampilkanHasil(ll, kec, desa, hasil) {
   $("info").innerHTML = `${remah("detail", kec.properties.nama, desa && desa.properties.nama, lahanHit ? "Lahan #" + lahanHit.f.properties.id : "Detail titik")}<h2>${esc(desa ? "Desa " + desa.properties.nama : "Kecamatan " + kec.properties.nama)}</h2>
     <p class="hint">${desa ? "Kecamatan " + esc(kec.properties.nama) + " · " : ""}${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}</p>
     <p class="hint">${petunjuk}</p>
-    ${bagianWilayah(kec, desa)}${bagianKomoditas(kec.properties.nama, terpilihKom)}${akses.html}${hasil.map(h => h.jenis === "lbs" ? bagianLBS(h) : bagianTematik(h)).join("")}
+    ${bagianWilayah(kec, desa)}${bagianPengajuLahan(ll)}${bagianKomoditas(kec.properties.nama, terpilihKom, false)}${desa ? bagianPerusahaan(kec.properties.nama, desa.properties.nama, true) : ""}${typeof bagianLKPM === "function" ? bagianLKPM(kec.properties.nama, desa ? desa.properties.nama : null, true) : ""}${akses.html}${hasil.map(h => h.jenis === "lbs" ? bagianLBS(h) : bagianTematik(h)).join("")}
     <div class="aksi"><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${ll.lat},${ll.lng}">Buka di Google Maps</a>${lahanHit ? ` ·
       <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll.lat},${ll.lng}">Rute ke lokasi</a>` : ""}<br>${tombolKontak(kontak, pesan)}</div>
     <button class="btn" id="btnTutup">${fokusDesa && !DASAR.pilihan ? "Kembali ke info desa" : (DASAR.pilihan && DASAR.pilihan.size > 1 ? "Kembali ke ringkasan kecamatan terpilih" : "Kembali ke info kecamatan")}</button>`;
@@ -642,11 +669,12 @@ function klikPeta(ll) {
   const k = keputusanKlik(ll);
   if (k.aksi === "luar-kabupaten") { toast("Titik ini di luar wilayah Kabupaten Bondowoso."); return; }
   if (k.aksi === "luar-cakupan") {
-    toast(DASAR.pilihan ? `Area ini di luar kecamatan yang dipilih (${[...DASAR.pilihan].join(", ")}). Ubah centang di Filter kecamatan untuk melihatnya.` : "Area ini di luar cakupan proyek.");
+    toast(DASAR.pilihan ? `Area ini di luar kecamatan yang dipilih (${[...DASAR.pilihan].join(", ")}). Ubah centang di Filter kecamatan untuk melihatnya.` : KECAMATAN_PROYEK.length ? `Area ini hanya tampilan peta. Fitur hanya tersedia di Kecamatan ${KECAMATAN_PROYEK.join(" dan ")}.` : "Area ini di luar cakupan proyek.");
     return;
   }
-  if (k.aksi === "desa") { fokusKec = null; fokusDesa = { kec: k.kec.properties.nama, nama: k.desa.properties.nama }; tampilkanDesa(k.kec, k.desa); return; }
-  if (k.aksi === "kecamatan") { masukKecamatan(k.kec); return; }   // titik tanpa data desa: masuk ke kecamatannya
+  const kenaLayer = (k.aksi === "desa" || k.aksi === "kecamatan") && kumpulkanHasil(ll).some(h => h.l);   // klik tepat pada objek layer aktif
+  if (k.aksi === "desa") { fokusKec = null; fokusDesa = { kec: k.kec.properties.nama, nama: k.desa.properties.nama }; tampilkanDesa(k.kec, k.desa); if (kenaLayer) zoomKeObjek(ll); return; }
+  if (k.aksi === "kecamatan") { masukKecamatan(k.kec); if (kenaLayer) zoomKeObjek(ll); return; }   // titik tanpa data desa: masuk ke kecamatannya
   tampilkanHasil(ll, k.kec, k.desa, kumpulkanHasil(ll));
 }
 
@@ -696,4 +724,7 @@ pasangPintas();
 pasangTema();
 muatJaringan();
 muatKomoditas();
+muatPerusahaan();
+muatLKPM();
+muatKomoditasLain();
 muatLBS();

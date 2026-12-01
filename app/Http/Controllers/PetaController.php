@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\KontakWilayah;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class PetaController extends Controller
 {
@@ -22,14 +24,17 @@ class PetaController extends Controller
         return response()->json($kontak);
     }
 
-    // Daftar id layer tematik yang filenya sudah ada di public/data/tematik
+    // Daftar id layer tematik yang datanya sudah ada di database (tabel data_spasial, kategori "tematik").
+    // Di-cache 10 menit; setelah menambah layer baru jalankan: php artisan cache:clear
     public function layers(): JsonResponse
     {
-        $files = glob(public_path('data/tematik/*.geojson')) ?: [];
+        $layers = Cache::remember('layers_tematik', 600, fn () => DB::table('data_spasial')
+            ->where('kategori', 'tematik')
+            ->groupBy('nama_layer')
+            ->orderBy('nama_layer')
+            ->pluck('nama_layer')
+            ->all());
 
-        return response()->json(array_values(array_map(
-            fn ($f) => pathinfo($f, PATHINFO_FILENAME),
-            $files
-        )));
+        return response()->json($layers);
     }
 }

@@ -1,4 +1,4 @@
-// Pencarian: kecamatan, desa, lahan (nomor ID), dan komoditas unggulan.
+// Pencarian: kecamatan, desa, lahan (nomor ID), komoditas unggulan, dan perusahaan.
 const _cari = { hasil: [], aktif: -1, ids: null };
 const normCari = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -33,7 +33,8 @@ function cariHasil(teks) {
     const p = f.properties;
     lahan.push({ jenis: "lahan", skor: id === q ? 0 : 1, ikon: "🌾", judul: "Lahan #" + id, sub: `${p.jenis_sawah} · ${fmt(p.luas_ha)} ha · Desa ${p.desa}, Kec. ${p.kecamatan}`, f });
   });
-  hasil.push(...urut(kec, 3), ...urut(desa, 6), ...urut(kom, 2), ...urut(lahan, 5));
+  const lain = typeof cariKomoditasLain === "function" ? cariKomoditasLain(q) : [], prs = typeof cariPerusahaan === "function" ? cariPerusahaan(q) : [], lk = typeof cariLKPM === "function" ? cariLKPM(q) : [];
+  hasil.push(...urut(kec, 3), ...urut(desa, 6), ...urut(kom, 2), ...urut(lain, 3), ...urut(prs, 5), ...urut(lk, 5), ...urut(lahan, 5));
   return hasil;
 }
 
@@ -111,6 +112,9 @@ function pilihHasilCari(h) {
     if (!DASAR.pilihan) { fokusKec = null; fokusDesa = { kec: h.kec, nama: h.desa }; }
     tampilkanDesa(fiturKec(h.kec), fiturDesa(h.kec, h.desa));
   } else if (h.jenis === "komoditas") tampilkanKomoditasCari(h.id);
+  else if (h.jenis === "komoditas_lain") tampilkanKomoditasLain(h.nama);
+  else if (h.jenis === "perusahaan") { if (h.tipe === "pengaju") tampilkanPerusahaan(h.nama); else tampilkanUsahaCari(h.f); }
+  else if (h.jenis === "lkpm") tampilkanLKPMCari(h.l);
   else if (h.jenis === "lahan") {
     const f = h.f, p = f.properties;
     pastikanDalamFilter(p.kecamatan);
